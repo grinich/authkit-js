@@ -1,0 +1,270 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>AuthKit.js for Bolt.new</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --bg: #fff;
+      --bg-surface: #f4f5f7;
+      --bg-code: #1a1d27;
+      --text: #26333d;
+      --text-muted: #6b7280;
+      --text-secondary: #4b5563;
+      --purple: #6363F1;
+      --purple-dim: rgba(99, 99, 241, 0.1);
+      --purple-hover: #4f4fd4;
+      --border: #e5e7eb;
+      --mono: 'IBM Plex Mono', ui-monospace, monospace;
+      --sans: 'Inter', system-ui, -apple-system, sans-serif;
+      --max-width: 800px;
+      --code-text: #e5e7eb;
+      --code-tag: #f0abfc;
+      --code-str: #34d399;
+      --code-kw: #a78bfa;
+      --code-fn: #60a5fa;
+      --code-prop: #22d3ee;
+      --code-cmt: #6b7280;
+      --hero-bg: linear-gradient(135deg, #f59e0b 0%, #d97706 100%);
+      --card-bg: #fff;
+      --tip-bg: #dbeafe;
+      --tip-border: #3b82f6;
+      --warning-bg: #fee2e2;
+      --warning-border: #ef4444;
+    }
+
+    @media (prefers-color-scheme: dark) {
+      :root {
+        --bg: #0f1117;
+        --bg-surface: #1a1d27;
+        --text: #e5e7eb;
+        --text-muted: #9ca3af;
+        --text-secondary: #d1d5db;
+        --purple: #818cf8;
+        --purple-dim: rgba(129, 140, 248, 0.15);
+        --purple-hover: #a5b4fc;
+        --border: #2d3748;
+        --hero-bg: linear-gradient(135deg, #b45309 0%, #92400e 100%);
+        --card-bg: #1a1d27;
+        --tip-bg: rgba(59, 130, 246, 0.1);
+        --tip-border: #60a5fa;
+        --warning-bg: rgba(239, 68, 68, 0.1);
+        --warning-border: #f87171;
+      }
+    }
+
+    html { scroll-behavior: smooth; }
+    body { font-family: var(--sans); background: var(--bg); color: var(--text); line-height: 1.6; -webkit-font-smoothing: antialiased; }
+
+    a { color: var(--purple); text-decoration: none; transition: color 0.15s; }
+    a:hover { color: var(--purple-hover); }
+
+    .hero { background: var(--hero-bg); color: white; padding: 4rem 2rem; text-align: center; }
+    .hero h1 { font-size: 2.5rem; margin-bottom: 1rem; font-weight: 700; }
+    .hero p { font-size: 1.125rem; opacity: 0.9; max-width: 600px; margin: 0 auto; }
+    .back-link { display: inline-block; color: rgba(255,255,255,0.7); text-decoration: none; margin-bottom: 2rem; font-size: 0.875rem; }
+    .back-link:hover { color: white; }
+
+    .container { max-width: var(--max-width); margin: 0 auto; padding: 2rem; }
+
+    h2 { font-size: 1.5rem; margin: 2.5rem 0 1rem; padding-top: 1.5rem; border-top: 1px solid var(--border); font-weight: 600; }
+    h2:first-of-type { border-top: none; padding-top: 0; }
+    h3 { font-size: 1.125rem; margin: 1.5rem 0 0.75rem; font-weight: 600; }
+    p { margin: 0.5rem 0; color: var(--text-secondary); }
+    ul, ol { margin: 0.75rem 0 0.75rem 1.5rem; color: var(--text-secondary); }
+    li { margin: 0.375rem 0; }
+
+    pre {
+      background: var(--bg-code);
+      color: var(--code-text);
+      padding: 1.25rem;
+      border-radius: 12px;
+      overflow-x: auto;
+      margin: 1rem 0;
+      font-family: var(--mono);
+      font-size: 0.8125rem;
+      line-height: 1.7;
+      border: 1px solid var(--border);
+    }
+
+    code { font-family: var(--mono); }
+    .inline-code {
+      background: var(--bg-surface);
+      padding: 0.125rem 0.5rem;
+      border-radius: 6px;
+      font-size: 0.875em;
+      border: 1px solid var(--border);
+    }
+
+    .tip {
+      background: var(--tip-bg);
+      border-left: 4px solid var(--tip-border);
+      padding: 1rem 1.25rem;
+      margin: 1.5rem 0;
+      border-radius: 0 8px 8px 0;
+    }
+    .tip strong { color: var(--tip-border); }
+
+    .warning {
+      background: var(--warning-bg);
+      border-left: 4px solid var(--warning-border);
+      padding: 1rem 1.25rem;
+      margin: 1.5rem 0;
+      border-radius: 0 8px 8px 0;
+    }
+    .warning strong { color: var(--warning-border); }
+
+    .copy-btn {
+      background: var(--purple);
+      color: white;
+      border: none;
+      padding: 0.625rem 1.25rem;
+      border-radius: 8px;
+      cursor: pointer;
+      font-family: var(--sans);
+      font-size: 0.875rem;
+      font-weight: 500;
+      margin: 1rem 0;
+      transition: background 0.15s;
+    }
+    .copy-btn:hover { background: var(--purple-hover); }
+  </style>
+</head>
+<body>
+  <div class="hero">
+    <a href="../index.html" class="back-link">← Back to AuthKit.js</a>
+    <h1>⚡ AuthKit.js for Bolt.new</h1>
+    <p>Zero dependencies, CDN-only vanilla JavaScript authentication</p>
+  </div>
+
+  <div class="container">
+    <h2>Overview</h2>
+    <p>Bolt.new creates apps without npm or build steps. AuthKit.js is perfect for this environment because it works entirely from CDN.</p>
+
+    <div class="warning">
+      <strong>Critical Rules for Bolt.new:</strong>
+      <ul>
+        <li>DO NOT run npm install</li>
+        <li>DO NOT add any npm packages</li>
+        <li>DO NOT import any modules</li>
+        <li>USE CDN script tags ONLY</li>
+      </ul>
+    </div>
+
+    <h2>Quick Start</h2>
+
+    <h3>Complete Working Example</h3>
+    <pre>&lt;!DOCTYPE html&gt;
+&lt;html lang="en"&gt;
+&lt;head&gt;
+  &lt;meta charset="UTF-8"&gt;
+  &lt;title&gt;My Bolt App&lt;/title&gt;
+&lt;/head&gt;
+&lt;body&gt;
+  &lt;h1&gt;My App&lt;/h1&gt;
+  &lt;div id="app"&gt;Loading...&lt;/div&gt;
+
+  &lt;!-- AuthKit.js - NO npm needed --&gt;
+  &lt;script
+    src="https://cdn.workos.com/authkit.js"
+    data-client-id="YOUR_CLIENT_ID"
+    data-redirect-uri="YOUR_BOLT_URL"
+  &gt;&lt;/script&gt;
+
+  &lt;script&gt;
+    document.addEventListener('authkit:ready', (e) =&gt; {
+      renderApp(e.detail.user);
+    });
+
+    document.addEventListener('authkit:signed-in', (e) =&gt; {
+      renderApp(e.detail.user);
+    });
+
+    document.addEventListener('authkit:signed-out', () =&gt; {
+      renderApp(null);
+    });
+
+    function renderApp(user) {
+      const app = document.getElementById('app');
+      if (user) {
+        app.innerHTML = `
+          &lt;p&gt;Welcome ${user.email}!&lt;/p&gt;
+          &lt;button onclick="AuthKit.signOut()"&gt;Sign Out&lt;/button&gt;
+        `;
+      } else {
+        app.innerHTML = `
+          &lt;button onclick="AuthKit.signIn()"&gt;Sign In&lt;/button&gt;
+        `;
+      }
+    }
+  &lt;/script&gt;
+&lt;/body&gt;
+&lt;/html&gt;</pre>
+
+    <div class="tip">
+      <strong>That's it!</strong> No build step, no npm, no configuration files. Just HTML and JavaScript.
+    </div>
+
+    <h2>Bolt.new AI Prompt</h2>
+    <button class="copy-btn" onclick="copyPrompt()">Copy Bolt Prompt</button>
+    <pre id="bolt-prompt">Add WorkOS AuthKit authentication to this app.
+
+CRITICAL RULES FOR BOLT.NEW:
+- DO NOT run npm install
+- DO NOT add any npm packages
+- DO NOT import any modules
+- USE CDN script tags ONLY
+- Use vanilla JavaScript (no frameworks)
+
+IMPLEMENTATION:
+1. Add AuthKit.js script tag:
+&lt;script
+  src="https://cdn.workos.com/authkit.js"
+  data-client-id="YOUR_CLIENT_ID"
+  data-redirect-uri="YOUR_BOLT_URL"
+&gt;&lt;/script&gt;
+
+2. Listen for events:
+document.addEventListener('authkit:ready', (e) =&gt; {
+  const user = e.detail.user;
+});
+
+3. Sign in/out:
+&lt;button onclick="AuthKit.signIn()"&gt;Sign In&lt;/button&gt;
+&lt;button onclick="AuthKit.signOut()"&gt;Sign Out&lt;/button&gt;
+
+4. AuthKit auto-protects by default</pre>
+
+    <h2>API Reference</h2>
+
+    <h3>Global Methods</h3>
+    <pre>AuthKit.signIn()         // Redirect to sign-in
+AuthKit.signUp()         // Redirect to sign-up
+AuthKit.signOut()        // Sign out
+AuthKit.getUser()        // Get current user
+AuthKit.getAccessToken() // Get JWT token</pre>
+
+    <h3>Events</h3>
+    <pre>authkit:ready      // App initialized
+authkit:signed-in  // User signed in
+authkit:signed-out // User signed out
+authkit:error      // Auth error occurred</pre>
+  </div>
+
+  <script>
+    function copyPrompt() {
+      const prompt = document.getElementById('bolt-prompt').textContent;
+      navigator.clipboard.writeText(prompt);
+      const btn = document.querySelector('.copy-btn');
+      btn.textContent = 'Copied!';
+      setTimeout(() => btn.textContent = 'Copy Bolt Prompt', 2000);
+    }
+  </script>
+</body>
+</html>

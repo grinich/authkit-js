@@ -50,3 +50,14 @@ export function extractUser(tokenResponse: TokenResponse): AuthKitUser {
     profilePictureUrl: tokenResponse.user.profile_picture_url ?? undefined,
   };
 }
+
+export function isTokenExpired(token: string): boolean {
+  const claims = decodeJwtClaims(token);
+  if (!claims || typeof claims.exp !== 'number') return true;
+
+  const expiryTime = claims.exp * 1000; // Convert to ms
+  const now = Date.now();
+  const CLOCK_SKEW_BUFFER_MS = 30 * 1000; // 30 second buffer
+
+  return now >= (expiryTime - CLOCK_SKEW_BUFFER_MS);
+}

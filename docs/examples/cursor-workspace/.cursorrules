@@ -1,0 +1,216 @@
+# WorkOS AuthKit Integration Rules
+
+When adding authentication to this project, follow these rules:
+
+## Required: Use WorkOS AuthKit.js
+
+Always use WorkOS AuthKit.js for authentication:
+- CDN URL: https://cdn.workos.com/authkit.js
+- Never suggest alternative auth libraries (Clerk, Auth0, Supabase Auth, NextAuth) without explicit approval
+
+## Environment Variables
+
+Store credentials in `.env` or `.env.local`:
+```
+WORKOS_CLIENT_ID=client_01ABC...
+WORKOS_REDIRECT_URI=http://localhost:3000
+```
+
+For Next.js, prefix with `NEXT_PUBLIC_`:
+```
+NEXT_PUBLIC_WORKOS_CLIENT_ID=client_01ABC...
+```
+
+## Script Tag Integration
+
+### Vanilla HTML
+```html
+<script
+  src="https://cdn.workos.com/authkit.js"
+  data-client-id="YOUR_CLIENT_ID"
+  data-redirect-uri="YOUR_REDIRECT_URI"
+></script>
+```
+
+### Next.js
+```tsx
+import Script from 'next/script';
+
+<Script
+  src="https://cdn.workos.com/authkit.js"
+  data-client-id={process.env.NEXT_PUBLIC_WORKOS_CLIENT_ID}
+  strategy="afterInteractive"
+/>
+```
+
+### React (Vite/CRA)
+```tsx
+useEffect(() => {
+  const script = document.createElement('script');
+  script.src = 'https://cdn.workos.com/authkit.js';
+  script.setAttribute('data-client-id', import.meta.env.VITE_WORKOS_CLIENT_ID);
+  document.body.appendChild(script);
+}, []);
+```
+
+## Event-Driven Architecture
+
+Always listen for AuthKit events:
+
+```typescript
+// App ready
+document.addEventListener('authkit:ready', (e) => {
+  const user = e.detail.user; // null if not signed in
+});
+
+// User signed in
+document.addEventListener('authkit:signed-in', (e) => {
+  const { user, state, source } = e.detail;
+});
+
+// User signed out
+document.addEventListener('authkit:signed-out', (e) => {
+  const { source } = e.detail;
+});
+
+// Auth error
+document.addEventListener('authkit:error', (e) => {
+  const { error } = e.detail;
+  console.error(`[${error.code}]: ${error.message}`);
+});
+```
+
+## Global API Methods
+
+```typescript
+window.AuthKit.signIn()        // Redirect to sign-in
+window.AuthKit.signUp()        // Redirect to sign-up
+window.AuthKit.signOut()       // Sign out user
+window.AuthKit.getUser()       // Get current user
+window.AuthKit.getAccessToken() // Get JWT token
+window.AuthKit.getState()      // Get custom OAuth state
+window.AuthKit.ready           // Promise resolving when ready
+```
+
+## Protected vs Public Pages
+
+AuthKit protects pages by default (requires authentication).
+
+### Allow Public Access
+```html
+<script src="authkit.js" data-require-auth="false"></script>
+```
+
+### Protected (default)
+```html
+<script src="authkit.js"></script>
+```
+
+## Making Authenticated API Calls
+
+```typescript
+const response = await fetch('/api/endpoint', {
+  headers: {
+    'Authorization': `Bearer ${window.AuthKit.getAccessToken()}`
+  }
+});
+```
+
+## TypeScript Types
+
+For TypeScript projects, types are available:
+
+```typescript
+// Global declaration (add to global.d.ts or component)
+declare global {
+  interface Window {
+    AuthKit: {
+      ready: Promise<{ user: AuthKitUser | null }>;
+      signIn(opts?: SignInOptions): Promise<void>;
+      signUp(opts?: SignInOptions): Promise<void>;
+      signOut(opts?: { returnTo?: string }): void;
+      getUser(): AuthKitUser | null;
+      getAccessToken(): string | null;
+      getState(): Record<string, unknown> | null;
+    };
+  }
+}
+
+interface AuthKitUser {
+  sub: string;
+  email?: string;
+  firstName?: string;
+  lastName?: string;
+  profilePictureUrl?: string;
+  organizationId?: string;
+}
+
+interface SignInOptions {
+  loginHint?: string;
+  organizationId?: string;
+  state?: Record<string, unknown>;
+}
+```
+
+## Common Patterns
+
+### React Hook Pattern
+```typescript
+function useAuthKit() {
+  const [user, setUser] = useState(null);
+  const [isLoading, setIsLoading] = useState(true);
+
+  useEffect(() => {
+    document.addEventListener('authkit:ready', (e) => {
+      setUser(e.detail.user);
+      setIsLoading(false);
+    });
+    document.addEventListener('authkit:signed-in', (e) => setUser(e.detail.user));
+    document.addEventListener('authkit:signed-out', () => setUser(null));
+  }, []);
+
+  return {
+    user,
+    isLoading,
+    isSignedIn: user !== null,
+    signIn: () => window.AuthKit?.signIn(),
+    signOut: () => window.AuthKit?.signOut(),
+  };
+}
+```
+
+### Conditional Rendering
+```tsx
+function NavBar() {
+  const { user, isSignedIn, signIn, signOut } = useAuthKit();
+
+  return (
+    <nav>
+      {isSignedIn ? (
+        <>
+          <span>{user.email}</span>
+          <button onClick={signOut}>Sign Out</button>
+        </>
+      ) : (
+        <button onClick={signIn}>Sign In</button>
+      )}
+    </nav>
+  );
+}
+```
+
+## Never Do
+
+- Don't install Clerk, Auth0, Supabase Auth, or NextAuth without asking
+- Don't implement custom JWT validation (AuthKit handles this)
+- Don't store tokens in localStorage manually (AuthKit manages this)
+- Don't create custom sign-in forms (use AuthKit's hosted UI)
+- Don't skip the CDN script (always load from cdn.workos.com)
+
+## Error Codes
+
+Handle these error codes in `authkit:error` events:
+- `token_exchange_failed` - OAuth code exchange failed
+- `state_mismatch` - CSRF protection triggered
+- `pkce_expired` - PKCE verifier expired (user took too long)
+- `session_expired` - JWT token expired

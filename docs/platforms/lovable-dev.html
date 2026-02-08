@@ -1,0 +1,286 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>AuthKit.js for Lovable.dev</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --bg: #fff;
+      --bg-surface: #f4f5f7;
+      --bg-code: #1a1d27;
+      --text: #26333d;
+      --text-muted: #6b7280;
+      --text-secondary: #4b5563;
+      --purple: #6363F1;
+      --purple-dim: rgba(99, 99, 241, 0.1);
+      --purple-hover: #4f4fd4;
+      --pink: #ec4899;
+      --pink-dim: rgba(236, 72, 153, 0.1);
+      --border: #e5e7eb;
+      --mono: 'IBM Plex Mono', ui-monospace, monospace;
+      --sans: 'Inter', system-ui, -apple-system, sans-serif;
+      --max-width: 800px;
+      --code-text: #e5e7eb;
+      --code-tag: #f0abfc;
+      --code-str: #34d399;
+      --code-kw: #a78bfa;
+      --code-fn: #60a5fa;
+      --code-prop: #22d3ee;
+      --code-cmt: #6b7280;
+      --hero-bg: linear-gradient(135deg, #ec4899 0%, #be185d 100%);
+      --card-bg: #fff;
+      --tip-bg: #fce7f3;
+      --tip-border: #ec4899;
+    }
+
+    @media (prefers-color-scheme: dark) {
+      :root {
+        --bg: #0f1117;
+        --bg-surface: #1a1d27;
+        --text: #e5e7eb;
+        --text-muted: #9ca3af;
+        --text-secondary: #d1d5db;
+        --purple: #818cf8;
+        --purple-dim: rgba(129, 140, 248, 0.15);
+        --purple-hover: #a5b4fc;
+        --pink: #f472b6;
+        --pink-dim: rgba(244, 114, 182, 0.15);
+        --border: #2d3748;
+        --hero-bg: linear-gradient(135deg, #be185d 0%, #9d174d 100%);
+        --card-bg: #1a1d27;
+        --tip-bg: rgba(236, 72, 153, 0.1);
+        --tip-border: #f472b6;
+      }
+    }
+
+    html { scroll-behavior: smooth; }
+    body { font-family: var(--sans); background: var(--bg); color: var(--text); line-height: 1.6; -webkit-font-smoothing: antialiased; }
+
+    a { color: var(--purple); text-decoration: none; transition: color 0.15s; }
+    a:hover { color: var(--purple-hover); }
+
+    .hero { background: var(--hero-bg); color: white; padding: 4rem 2rem; text-align: center; }
+    .hero h1 { font-size: 2.5rem; margin-bottom: 1rem; font-weight: 700; }
+    .hero p { font-size: 1.125rem; opacity: 0.9; max-width: 600px; margin: 0 auto; }
+    .back-link { display: inline-block; color: rgba(255,255,255,0.7); text-decoration: none; margin-bottom: 2rem; font-size: 0.875rem; }
+    .back-link:hover { color: white; }
+
+    .container { max-width: var(--max-width); margin: 0 auto; padding: 2rem; }
+
+    h2 { font-size: 1.5rem; margin: 2.5rem 0 1rem; padding-top: 1.5rem; border-top: 1px solid var(--border); font-weight: 600; }
+    h2:first-of-type { border-top: none; padding-top: 0; }
+    h3 { font-size: 1.125rem; margin: 1.5rem 0 0.75rem; font-weight: 600; }
+    p { margin: 0.5rem 0; color: var(--text-secondary); }
+    ul, ol { margin: 0.75rem 0 0.75rem 1.5rem; color: var(--text-secondary); }
+    li { margin: 0.375rem 0; }
+
+    pre {
+      background: var(--bg-code);
+      color: var(--code-text);
+      padding: 1.25rem;
+      border-radius: 12px;
+      overflow-x: auto;
+      margin: 1rem 0;
+      font-family: var(--mono);
+      font-size: 0.8125rem;
+      line-height: 1.7;
+      border: 1px solid var(--border);
+    }
+
+    code { font-family: var(--mono); }
+    .inline-code {
+      background: var(--bg-surface);
+      padding: 0.125rem 0.5rem;
+      border-radius: 6px;
+      font-size: 0.875em;
+      border: 1px solid var(--border);
+    }
+
+    .tip {
+      background: var(--tip-bg);
+      border-left: 4px solid var(--tip-border);
+      padding: 1rem 1.25rem;
+      margin: 1.5rem 0;
+      border-radius: 0 8px 8px 0;
+    }
+    .tip strong { color: var(--tip-border); }
+
+    .copy-btn {
+      background: var(--pink);
+      color: white;
+      border: none;
+      padding: 0.625rem 1.25rem;
+      border-radius: 8px;
+      cursor: pointer;
+      font-family: var(--sans);
+      font-size: 0.875rem;
+      font-weight: 500;
+      margin: 1rem 0;
+      transition: background 0.15s;
+    }
+    .copy-btn:hover { background: #be185d; }
+
+    @media (prefers-color-scheme: dark) {
+      .copy-btn:hover { background: #db2777; }
+    }
+  </style>
+</head>
+<body>
+  <div class="hero">
+    <a href="../index.html" class="back-link">← Back to AuthKit.js</a>
+    <h1>❤️ AuthKit.js for Lovable.dev</h1>
+    <p>React hooks integration without Supabase Auth</p>
+  </div>
+
+  <div class="container">
+    <h2>Overview</h2>
+    <p>Lovable.dev generates React apps with Vite. AuthKit.js provides a clean React hook pattern that works without relying on Supabase Auth.</p>
+
+    <div class="tip">
+      <strong>No Supabase Auth needed!</strong> AuthKit.js handles authentication independently, giving you more control and flexibility.
+    </div>
+
+    <h2>Quick Start</h2>
+
+    <h3>1. Create the useAuthKit Hook</h3>
+    <p>Add this file to <code class="inline-code">src/hooks/useAuthKit.ts</code>:</p>
+    <pre>import { useEffect, useState } from 'react';
+
+interface AuthKitUser {
+  sub: string;
+  email?: string;
+  firstName?: string;
+  lastName?: string;
+  profilePictureUrl?: string;
+}
+
+export function useAuthKit() {
+  const [user, setUser] = useState&lt;AuthKitUser | null&gt;(null);
+  const [isLoading, setIsLoading] = useState(true);
+
+  useEffect(() =&gt; {
+    // Load AuthKit script dynamically
+    if (!document.querySelector('script[src*="authkit.js"]')) {
+      const script = document.createElement('script');
+      script.src = 'https://cdn.workos.com/authkit.js';
+      script.setAttribute('data-client-id', import.meta.env.VITE_WORKOS_CLIENT_ID);
+      script.setAttribute('data-redirect-uri', window.location.origin);
+      document.body.appendChild(script);
+    }
+
+    const handleReady = (e: any) =&gt; {
+      setUser(e.detail.user);
+      setIsLoading(false);
+    };
+    const handleSignedIn = (e: any) =&gt; setUser(e.detail.user);
+    const handleSignedOut = () =&gt; setUser(null);
+
+    document.addEventListener('authkit:ready', handleReady);
+    document.addEventListener('authkit:signed-in', handleSignedIn);
+    document.addEventListener('authkit:signed-out', handleSignedOut);
+
+    return () =&gt; {
+      document.removeEventListener('authkit:ready', handleReady);
+      document.removeEventListener('authkit:signed-in', handleSignedIn);
+      document.removeEventListener('authkit:signed-out', handleSignedOut);
+    };
+  }, []);
+
+  return {
+    user,
+    isLoading,
+    isSignedIn: user !== null,
+    signIn: () =&gt; window.AuthKit?.signIn(),
+    signOut: () =&gt; window.AuthKit?.signOut(),
+    getAccessToken: () =&gt; window.AuthKit?.getAccessToken(),
+  };
+}</pre>
+
+    <h3>2. Use in Components</h3>
+    <pre>import { useAuthKit } from './hooks/useAuthKit';
+
+function App() {
+  const { user, isLoading, isSignedIn, signIn, signOut } = useAuthKit();
+
+  if (isLoading) return &lt;div&gt;Loading...&lt;/div&gt;;
+
+  return isSignedIn ? (
+    &lt;div&gt;
+      &lt;p&gt;Welcome {user?.email}&lt;/p&gt;
+      &lt;button onClick={signOut}&gt;Sign Out&lt;/button&gt;
+    &lt;/div&gt;
+  ) : (
+    &lt;button onClick={signIn}&gt;Sign In&lt;/button&gt;
+  );
+}</pre>
+
+    <h3>3. Add Environment Variable</h3>
+    <p>In <code class="inline-code">.env</code>:</p>
+    <pre>VITE_WORKOS_CLIENT_ID=client_01ABC...</pre>
+
+    <h2>Lovable AI Prompt</h2>
+    <button class="copy-btn" onclick="copyPrompt()">Copy Lovable Prompt</button>
+    <pre id="lovable-prompt">Add WorkOS AuthKit authentication to this React app.
+
+IMPORTANT FOR LOVABLE:
+- DO NOT use Supabase Auth
+- DO NOT install any auth npm packages
+- Use AuthKit.js from CDN only
+
+IMPLEMENTATION:
+1. Create src/hooks/useAuthKit.ts with:
+   - Dynamic script loading for AuthKit.js
+   - State management for user, isLoading, isSignedIn
+   - Methods: signIn, signOut, getAccessToken
+   - Event listeners for ready, signed-in, signed-out
+
+2. Environment variable (.env):
+   VITE_WORKOS_CLIENT_ID=client_...
+
+3. Usage:
+   const { user, isLoading, isSignedIn, signIn, signOut } = useAuthKit();
+
+4. AuthKit auto-protects by default
+
+COPY THE COMPLETE HOOK FROM THE DOCUMENTATION.</pre>
+
+    <h2>Making API Calls</h2>
+    <pre>const { getAccessToken } = useAuthKit();
+
+async function fetchUserData() {
+  const response = await fetch('/api/user', {
+    headers: {
+      'Authorization': `Bearer ${getAccessToken()}`
+    }
+  });
+  return response.json();
+}</pre>
+
+    <h2>Hook Return Values</h2>
+    <pre>interface UseAuthKitReturn {
+  user: AuthKitUser | null;  // Current user
+  isLoading: boolean;        // Loading state
+  isSignedIn: boolean;       // Auth status
+  signIn: () =&gt; void;        // Trigger sign-in
+  signOut: () =&gt; void;       // Trigger sign-out
+  getAccessToken: () =&gt; string | null;
+}</pre>
+  </div>
+
+  <script>
+    function copyPrompt() {
+      const prompt = document.getElementById('lovable-prompt').textContent;
+      navigator.clipboard.writeText(prompt);
+      const btn = document.querySelector('.copy-btn');
+      btn.textContent = 'Copied!';
+      setTimeout(() => btn.textContent = 'Copy Lovable Prompt', 2000);
+    }
+  </script>
+</body>
+</html>

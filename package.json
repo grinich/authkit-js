@@ -2,6 +2,18 @@
   "name": "kith",
   "version": "0.1.0",
   "private": true,
+  "main": "docs/authkit.js",
+  "types": "docs/authkit.d.ts",
+  "exports": {
+    ".": {
+      "types": "./docs/authkit.d.ts",
+      "default": "./docs/authkit.js"
+    }
+  },
+  "files": [
+    "docs/authkit.js",
+    "docs/authkit.d.ts"
+  ],
   "scripts": {
     "build": "tsup",
     "test": "vitest run",

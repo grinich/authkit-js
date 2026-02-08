@@ -1,0 +1,23 @@
+{
+  "name": "@workos-inc/authkit-components",
+  "version": "0.1.0",
+  "description": "Web Components for AuthKit.js - Framework-agnostic authentication UI",
+  "main": "dist/authkit-components.js",
+  "types": "dist/authkit-components.d.ts",
+  "scripts": {
+    "build": "tsup"
+  },
+  "devDependencies": {
+    "tsup": "^8.1.2",
+    "typescript": "^5.5.3"
+  },
+  "keywords": [
+    "workos",
+    "authkit",
+    "authentication",
+    "web-components",
+    "custom-elements"
+  ],
+  "author": "WorkOS",
+  "license": "MIT"
+}

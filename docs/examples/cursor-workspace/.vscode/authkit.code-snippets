@@ -1,0 +1,164 @@
+{
+  "AuthKit Script Tag": {
+    "prefix": "authkit-script",
+    "body": [
+      "<script",
+      "  src=\"https://cdn.workos.com/authkit.js\"",
+      "  data-client-id=\"${1:YOUR_CLIENT_ID}\"",
+      "  data-redirect-uri=\"${2:YOUR_REDIRECT_URI}\"",
+      "></script>"
+    ],
+    "description": "AuthKit.js CDN script tag"
+  },
+  "AuthKit Next.js Script": {
+    "prefix": "authkit-nextjs",
+    "body": [
+      "import Script from 'next/script';",
+      "",
+      "<Script",
+      "  src=\"https://cdn.workos.com/authkit.js\"",
+      "  data-client-id={process.env.NEXT_PUBLIC_WORKOS_CLIENT_ID}",
+      "  data-redirect-uri={process.env.NEXT_PUBLIC_WORKOS_REDIRECT_URI}",
+      "  strategy=\"afterInteractive\"",
+      "/>"
+    ],
+    "description": "AuthKit.js for Next.js"
+  },
+  "AuthKit Ready Event": {
+    "prefix": "authkit-ready",
+    "body": [
+      "document.addEventListener('authkit:ready', (e) => {",
+      "  const user = e.detail.user;",
+      "  ${1:// Handle ready state}",
+      "});"
+    ],
+    "description": "AuthKit ready event listener"
+  },
+  "AuthKit All Events": {
+    "prefix": "authkit-events",
+    "body": [
+      "document.addEventListener('authkit:ready', (e) => {",
+      "  const user = e.detail.user;",
+      "  console.log('AuthKit ready, user:', user);",
+      "});",
+      "",
+      "document.addEventListener('authkit:signed-in', (e) => {",
+      "  const { user, state, source } = e.detail;",
+      "  console.log('Signed in:', user);",
+      "});",
+      "",
+      "document.addEventListener('authkit:signed-out', (e) => {",
+      "  const { source } = e.detail;",
+      "  console.log('Signed out, source:', source);",
+      "});",
+      "",
+      "document.addEventListener('authkit:error', (e) => {",
+      "  const { error } = e.detail;",
+      "  console.error(`Auth error [${error.code}]:`, error.message);",
+      "});"
+    ],
+    "description": "All AuthKit event listeners"
+  },
+  "AuthKit React Hook": {
+    "prefix": "authkit-hook",
+    "body": [
+      "import { useEffect, useState } from 'react';",
+      "",
+      "interface AuthKitUser {",
+      "  sub: string;",
+      "  email?: string;",
+      "  firstName?: string;",
+      "  lastName?: string;",
+      "  profilePictureUrl?: string;",
+      "}",
+      "",
+      "export function useAuthKit() {",
+      "  const [user, setUser] = useState<AuthKitUser | null>(null);",
+      "  const [isLoading, setIsLoading] = useState(true);",
+      "",
+      "  useEffect(() => {",
+      "    const handleReady = (e: any) => {",
+      "      setUser(e.detail.user);",
+      "      setIsLoading(false);",
+      "    };",
+      "    const handleSignedIn = (e: any) => setUser(e.detail.user);",
+      "    const handleSignedOut = () => setUser(null);",
+      "",
+      "    document.addEventListener('authkit:ready', handleReady);",
+      "    document.addEventListener('authkit:signed-in', handleSignedIn);",
+      "    document.addEventListener('authkit:signed-out', handleSignedOut);",
+      "",
+      "    return () => {",
+      "      document.removeEventListener('authkit:ready', handleReady);",
+      "      document.removeEventListener('authkit:signed-in', handleSignedIn);",
+      "      document.removeEventListener('authkit:signed-out', handleSignedOut);",
+      "    };",
+      "  }, []);",
+      "",
+      "  return {",
+      "    user,",
+      "    isLoading,",
+      "    isSignedIn: user !== null,",
+      "    signIn: () => window.AuthKit?.signIn(),",
+      "    signUp: () => window.AuthKit?.signUp(),",
+      "    signOut: () => window.AuthKit?.signOut(),",
+      "    getAccessToken: () => window.AuthKit?.getAccessToken(),",
+      "  };",
+      "}"
+    ],
+    "description": "Complete AuthKit React hook"
+  },
+  "AuthKit Sign In Button": {
+    "prefix": "authkit-signin-btn",
+    "body": [
+      "<button onClick={() => window.AuthKit.signIn()}>${1:Sign In}</button>"
+    ],
+    "description": "AuthKit sign-in button"
+  },
+  "AuthKit Sign Out Button": {
+    "prefix": "authkit-signout-btn",
+    "body": [
+      "<button onClick={() => window.AuthKit.signOut()}>${1:Sign Out}</button>"
+    ],
+    "description": "AuthKit sign-out button"
+  },
+  "AuthKit Fetch with Token": {
+    "prefix": "authkit-fetch",
+    "body": [
+      "const response = await fetch('${1:/api/endpoint}', {",
+      "  headers: {",
+      "    'Authorization': `Bearer ${window.AuthKit.getAccessToken()}`",
+      "  }",
+      "});"
+    ],
+    "description": "Fetch with AuthKit token"
+  },
+  "AuthKit TypeScript Types": {
+    "prefix": "authkit-types",
+    "body": [
+      "declare global {",
+      "  interface Window {",
+      "    AuthKit: {",
+      "      ready: Promise<{ user: AuthKitUser | null }>;",
+      "      signIn(opts?: { loginHint?: string; state?: Record<string, unknown> }): Promise<void>;",
+      "      signUp(opts?: { loginHint?: string; state?: Record<string, unknown> }): Promise<void>;",
+      "      signOut(opts?: { returnTo?: string }): void;",
+      "      getUser(): AuthKitUser | null;",
+      "      getAccessToken(): string | null;",
+      "      getState(): Record<string, unknown> | null;",
+      "    };",
+      "  }",
+      "}",
+      "",
+      "interface AuthKitUser {",
+      "  sub: string;",
+      "  email?: string;",
+      "  firstName?: string;",
+      "  lastName?: string;",
+      "  profilePictureUrl?: string;",
+      "  organizationId?: string;",
+      "}"
+    ],
+    "description": "AuthKit TypeScript type definitions"
+  }
+}

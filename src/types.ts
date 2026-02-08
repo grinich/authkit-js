@@ -2,8 +2,9 @@ export interface AuthKitConfig {
   clientId: string;
   redirectUri: string;
   apiBaseUrl: string;
-  devMode: boolean;
   autoCallback: boolean;
+  requireAuth: boolean;
+  autoRedirectOnExpiry?: boolean;
 }
 
 export interface PKCEBundle {
@@ -47,10 +48,11 @@ export interface StoredSession {
 export interface AuthKitGlobal {
   ready: Promise<{ user: AuthKitUser | null }>;
   signIn(opts?: SignInOptions): Promise<void>;
-  signUp(opts?: SignInOptions): Promise<void>;
+  signUp(opts?: Omit<SignInOptions, 'screenHint'>): Promise<void>;
   signOut(opts?: { returnTo?: string }): void;
   getUser(): AuthKitUser | null;
   getAccessToken(): string | null;
+  getState(): Record<string, unknown> | null;
 }
 
 export interface SignInOptions {
@@ -59,4 +61,59 @@ export interface SignInOptions {
   invitationToken?: string;
   state?: Record<string, unknown>;
   screenHint?: "sign-in" | "sign-up";
+}
+
+export type AuthKitErrorCode =
+  | 'token_exchange_failed'
+  | 'state_mismatch'
+  | 'pkce_expired'
+  | 'session_expired'
+  | 'callback_failed';
+
+export interface AuthKitError {
+  code: AuthKitErrorCode;
+  message: string;
+  details?: unknown;
+}
+
+// Event detail types
+export interface SignedInEventDetail {
+  user: AuthKitUser;
+  state?: Record<string, unknown> | null;
+  source?: 'callback' | 'other-tab';
+}
+
+export interface SignedOutEventDetail {
+  source?: 'user-action' | 'other-tab';
+}
+
+export interface ReadyEventDetail {
+  user: AuthKitUser | null;
+}
+
+export interface ErrorEventDetail {
+  error: AuthKitError;
+}
+
+export interface SessionUpdatedEventDetail {
+  user: AuthKitUser;
+  source: 'other-tab';
+}
+
+// TypeScript event map for type-safe listeners
+export type AuthKitEventMap = {
+  'authkit:ready': CustomEvent<ReadyEventDetail>;
+  'authkit:signed-in': CustomEvent<SignedInEventDetail>;
+  'authkit:signed-out': CustomEvent<SignedOutEventDetail>;
+  'authkit:session-updated': CustomEvent<SessionUpdatedEventDetail>;
+  'authkit:error': CustomEvent<ErrorEventDetail>;
+};
+
+// Global type augmentation
+declare global {
+  interface Window {
+    AuthKit: AuthKitGlobal;
+  }
+
+  interface DocumentEventMap extends AuthKitEventMap {}
 }

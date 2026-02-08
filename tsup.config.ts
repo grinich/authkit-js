@@ -5,9 +5,9 @@ export default defineConfig({
   format: ["iife"],
   splitting: false,
   sourcemap: true,
-  dts: false,
+  dts: true, // Generate .d.ts file
   minify: false,
   outExtension: () => ({ js: ".js" }),
-  clean: true,
-  outDir: "dist",
+  clean: false,
+  outDir: "docs",
 });

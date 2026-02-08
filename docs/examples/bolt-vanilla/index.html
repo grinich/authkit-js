@@ -1,0 +1,123 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>AuthKit.js - Bolt.new Example</title>
+  <style>
+    body {
+      font-family: system-ui, -apple-system, sans-serif;
+      max-width: 600px;
+      margin: 50px auto;
+      padding: 20px;
+      background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+      min-height: 100vh;
+    }
+    .container {
+      background: white;
+      padding: 40px;
+      border-radius: 12px;
+      box-shadow: 0 8px 16px rgba(0, 0, 0, 0.1);
+    }
+    h1 {
+      margin-top: 0;
+      color: #1a1a1a;
+    }
+    button {
+      background: #6363F1;
+      color: white;
+      border: none;
+      padding: 12px 24px;
+      border-radius: 6px;
+      cursor: pointer;
+      font-size: 16px;
+      font-weight: 600;
+      transition: background 0.2s;
+    }
+    button:hover {
+      background: #5252D9;
+    }
+    .user-info {
+      background: #f5f5f5;
+      padding: 20px;
+      border-radius: 8px;
+      margin: 20px 0;
+    }
+    .user-info p {
+      margin: 8px 0;
+    }
+    .user-info strong {
+      color: #6363F1;
+    }
+    .loading {
+      text-align: center;
+      color: #666;
+      padding: 20px;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <h1>🚀 Bolt.new + AuthKit.js</h1>
+    <div id="app">
+      <div class="loading">Loading...</div>
+    </div>
+  </div>
+
+  <!-- AuthKit.js from CDN - NO npm install needed -->
+  <script
+    src="https://cdn.workos.com/authkit.js"
+    data-client-id="client_01JHA6VYG8A7T9XVT7TEJGGFS8"
+    data-redirect-uri="https://your-bolt-app.bolt.new"
+  ></script>
+
+  <script>
+    // Wait for AuthKit to be ready
+    document.addEventListener('authkit:ready', (e) => {
+      const user = e.detail.user;
+      renderApp(user);
+    });
+
+    // Listen for sign-in
+    document.addEventListener('authkit:signed-in', (e) => {
+      const user = e.detail.user;
+      renderApp(user);
+    });
+
+    // Listen for sign-out
+    document.addEventListener('authkit:signed-out', () => {
+      renderApp(null);
+    });
+
+    // Listen for errors
+    document.addEventListener('authkit:error', (e) => {
+      const { error } = e.detail;
+      console.error(`Auth error [${error.code}]:`, error.message);
+      alert(`Authentication error: ${error.message}`);
+    });
+
+    function renderApp(user) {
+      const app = document.getElementById('app');
+
+      if (user) {
+        app.innerHTML = `
+          <div class="user-info">
+            <h2>✨ Welcome back!</h2>
+            <p><strong>Email:</strong> ${user.email}</p>
+            ${user.firstName ? `<p><strong>Name:</strong> ${user.firstName} ${user.lastName || ''}</p>` : ''}
+            <p><strong>User ID:</strong> ${user.sub}</p>
+          </div>
+          <button onclick="AuthKit.signOut()">Sign Out</button>
+        `;
+      } else {
+        app.innerHTML = `
+          <p style="color: #666; margin-bottom: 20px;">
+            Sign in to get started with your authenticated Bolt.new app.
+          </p>
+          <button onclick="AuthKit.signIn()">Sign In with WorkOS</button>
+        `;
+      }
+    }
+  </script>
+</body>
+</html>

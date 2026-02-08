@@ -1,0 +1,250 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>AuthKit.js for Claude Projects</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --bg: #fff;
+      --bg-surface: #f4f5f7;
+      --bg-code: #1a1d27;
+      --text: #26333d;
+      --text-muted: #6b7280;
+      --text-secondary: #4b5563;
+      --purple: #6363F1;
+      --purple-dim: rgba(99, 99, 241, 0.1);
+      --purple-hover: #4f4fd4;
+      --amber: #d97706;
+      --amber-dim: rgba(217, 119, 6, 0.1);
+      --border: #e5e7eb;
+      --mono: 'IBM Plex Mono', ui-monospace, monospace;
+      --sans: 'Inter', system-ui, -apple-system, sans-serif;
+      --max-width: 800px;
+      --code-text: #e5e7eb;
+      --code-tag: #f0abfc;
+      --code-str: #34d399;
+      --code-kw: #a78bfa;
+      --code-fn: #60a5fa;
+      --code-prop: #22d3ee;
+      --code-cmt: #6b7280;
+      --hero-bg: linear-gradient(135deg, #d97706 0%, #b45309 100%);
+      --card-bg: #fff;
+      --tip-bg: #fef3c7;
+      --tip-border: #d97706;
+    }
+
+    @media (prefers-color-scheme: dark) {
+      :root {
+        --bg: #0f1117;
+        --bg-surface: #1a1d27;
+        --text: #e5e7eb;
+        --text-muted: #9ca3af;
+        --text-secondary: #d1d5db;
+        --purple: #818cf8;
+        --purple-dim: rgba(129, 140, 248, 0.15);
+        --purple-hover: #a5b4fc;
+        --amber: #fbbf24;
+        --amber-dim: rgba(251, 191, 36, 0.15);
+        --border: #2d3748;
+        --hero-bg: linear-gradient(135deg, #b45309 0%, #92400e 100%);
+        --card-bg: #1a1d27;
+        --tip-bg: rgba(217, 119, 6, 0.1);
+        --tip-border: #fbbf24;
+      }
+    }
+
+    html { scroll-behavior: smooth; }
+    body { font-family: var(--sans); background: var(--bg); color: var(--text); line-height: 1.6; -webkit-font-smoothing: antialiased; }
+
+    a { color: var(--purple); text-decoration: none; transition: color 0.15s; }
+    a:hover { color: var(--purple-hover); }
+
+    .hero { background: var(--hero-bg); color: white; padding: 4rem 2rem; text-align: center; }
+    .hero h1 { font-size: 2.5rem; margin-bottom: 1rem; font-weight: 700; }
+    .hero p { font-size: 1.125rem; opacity: 0.9; max-width: 600px; margin: 0 auto; }
+    .back-link { display: inline-block; color: rgba(255,255,255,0.7); text-decoration: none; margin-bottom: 2rem; font-size: 0.875rem; }
+    .back-link:hover { color: white; }
+
+    .container { max-width: var(--max-width); margin: 0 auto; padding: 2rem; }
+
+    h2 { font-size: 1.5rem; margin: 2.5rem 0 1rem; padding-top: 1.5rem; border-top: 1px solid var(--border); font-weight: 600; }
+    h2:first-of-type { border-top: none; padding-top: 0; }
+    h3 { font-size: 1.125rem; margin: 1.5rem 0 0.75rem; font-weight: 600; }
+    p { margin: 0.5rem 0; color: var(--text-secondary); }
+    ul, ol { margin: 0.75rem 0 0.75rem 1.5rem; color: var(--text-secondary); }
+    li { margin: 0.375rem 0; }
+
+    pre {
+      background: var(--bg-code);
+      color: var(--code-text);
+      padding: 1.25rem;
+      border-radius: 12px;
+      overflow-x: auto;
+      margin: 1rem 0;
+      font-family: var(--mono);
+      font-size: 0.8125rem;
+      line-height: 1.7;
+      border: 1px solid var(--border);
+    }
+
+    code { font-family: var(--mono); }
+    .inline-code {
+      background: var(--bg-surface);
+      padding: 0.125rem 0.5rem;
+      border-radius: 6px;
+      font-size: 0.875em;
+      border: 1px solid var(--border);
+    }
+
+    .tip {
+      background: var(--tip-bg);
+      border-left: 4px solid var(--tip-border);
+      padding: 1rem 1.25rem;
+      margin: 1.5rem 0;
+      border-radius: 0 8px 8px 0;
+    }
+    .tip strong { color: var(--tip-border); }
+
+    .copy-btn {
+      background: var(--amber);
+      color: white;
+      border: none;
+      padding: 0.625rem 1.25rem;
+      border-radius: 8px;
+      cursor: pointer;
+      font-family: var(--sans);
+      font-size: 0.875rem;
+      font-weight: 500;
+      margin: 1rem 0;
+      transition: background 0.15s;
+    }
+    .copy-btn:hover { background: #b45309; }
+
+    @media (prefers-color-scheme: dark) {
+      .copy-btn:hover { background: #f59e0b; }
+    }
+  </style>
+</head>
+<body>
+  <div class="hero">
+    <a href="../index.html" class="back-link">← Back to AuthKit.js</a>
+    <h1>◎ AuthKit.js for Claude Projects</h1>
+    <p>Project knowledge files for Claude AI assistance</p>
+  </div>
+
+  <div class="container">
+    <h2>Overview</h2>
+    <p>Claude Projects allow you to upload reference documents that Claude uses when answering questions. Add these files to ensure Claude always uses AuthKit.js for authentication.</p>
+
+    <div class="tip">
+      <strong>How to use:</strong> Create a Claude Project, then upload these markdown files as project knowledge. Claude will reference them when helping with authentication.
+    </div>
+
+    <h2>Project Knowledge Files</h2>
+
+    <h3>1. PROJECT_INSTRUCTIONS.md</h3>
+    <p>The main instructions file. Upload this first.</p>
+    <button class="copy-btn" onclick="copyInstructions()">Copy Instructions</button>
+    <pre id="instructions"># Project Authentication: WorkOS AuthKit.js
+
+This project uses **WorkOS AuthKit.js** for authentication.
+
+## Quick Reference
+
+| Action | Code |
+|--------|------|
+| Sign In | `window.AuthKit.signIn()` |
+| Sign Out | `window.AuthKit.signOut()` |
+| Get User | `window.AuthKit.getUser()` |
+| Get Token | `window.AuthKit.getAccessToken()` |
+
+## Script Tag
+```html
+&lt;script
+  src="https://cdn.workos.com/authkit.js"
+  data-client-id="[CLIENT_ID]"
+&gt;&lt;/script&gt;
+```
+
+## Rules for Claude
+1. Always use AuthKit.js - don't suggest alternatives
+2. Use CDN script - don't install npm packages for auth
+3. Listen for events: ready, signed-in, signed-out, error
+4. Use access token for API calls
+
+## Event Handling
+```javascript
+document.addEventListener('authkit:ready', (e) =&gt; {
+  const user = e.detail.user;
+});
+```</pre>
+
+    <h3>2. authkit-reference.md</h3>
+    <p>Complete API reference documentation.</p>
+    <p><a href="../examples/claude-project/authkit-reference.md">View full reference →</a></p>
+
+    <h3>3. example-components.md</h3>
+    <p>Copy-paste ready components for common patterns.</p>
+    <p><a href="../examples/claude-project/example-components.md">View components →</a></p>
+
+    <h2>Setting Up Claude Project</h2>
+
+    <ol>
+      <li>Go to <a href="https://claude.ai">claude.ai</a> and create a new Project</li>
+      <li>Click "Add knowledge" or "Upload files"</li>
+      <li>Upload these files:
+        <ul>
+          <li>PROJECT_INSTRUCTIONS.md (required)</li>
+          <li>authkit-reference.md (recommended)</li>
+          <li>example-components.md (recommended)</li>
+        </ul>
+      </li>
+      <li>Start chatting - Claude will reference these files</li>
+    </ol>
+
+    <h2>Example Conversations</h2>
+
+    <h3>Adding Auth</h3>
+    <pre>You: "Add authentication to this React app"
+
+Claude: (References PROJECT_INSTRUCTIONS.md)
+"I'll add WorkOS AuthKit.js authentication..."</pre>
+
+    <h3>Protected Routes</h3>
+    <pre>You: "How do I protect this page?"
+
+Claude: (References authkit-reference.md)
+"AuthKit protects pages by default. Here's how to check auth status..."</pre>
+
+    <h3>API Integration</h3>
+    <pre>You: "Make an authenticated API call"
+
+Claude: (References example-components.md)
+"Use the getAccessToken() method to add the Authorization header..."</pre>
+
+    <h2>Complete Example Files</h2>
+    <p>Download all three project knowledge files:</p>
+    <ul>
+      <li><a href="../examples/claude-project/PROJECT_INSTRUCTIONS.md">PROJECT_INSTRUCTIONS.md</a></li>
+      <li><a href="../examples/claude-project/authkit-reference.md">authkit-reference.md</a></li>
+      <li><a href="../examples/claude-project/example-components.md">example-components.md</a></li>
+    </ul>
+  </div>
+
+  <script>
+    function copyInstructions() {
+      const content = document.getElementById('instructions').textContent;
+      navigator.clipboard.writeText(content);
+      const btn = document.querySelector('.copy-btn');
+      btn.textContent = 'Copied!';
+      setTimeout(() => btn.textContent = 'Copy Instructions', 2000);
+    }
+  </script>
+</body>
+</html>

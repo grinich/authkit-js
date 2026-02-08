@@ -1,0 +1,32 @@
+{
+  "name": "@workos-inc/authkit-react-globals",
+  "version": "0.1.0",
+  "description": "React components for AuthKit.js - CDN-friendly globals bundle",
+  "main": "dist/authkit-react.js",
+  "types": "dist/authkit-react.d.ts",
+  "scripts": {
+    "build": "tsup"
+  },
+  "peerDependencies": {
+    "react": ">=16.8.0",
+    "react-dom": ">=16.8.0"
+  },
+  "devDependencies": {
+    "@types/react": "^18.2.0",
+    "@types/react-dom": "^18.2.0",
+    "react": "^18.2.0",
+    "react-dom": "^18.2.0",
+    "tsup": "^8.1.2",
+    "typescript": "^5.5.3"
+  },
+  "keywords": [
+    "workos",
+    "authkit",
+    "authentication",
+    "react",
+    "components",
+    "cdn"
+  ],
+  "author": "WorkOS",
+  "license": "MIT"
+}
