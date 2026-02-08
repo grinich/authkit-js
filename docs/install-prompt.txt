@@ -1,0 +1,357 @@
+Help me add authkit.js to my project for user authentication.
+
+## What is authkit.js?
+
+authkit.js is a drop-in authentication solution that implements WorkOS AuthKit's PKCE OAuth flow in a single script tag. No build step, no npm packages, no complex setup.
+
+## Installation
+
+Add this script tag to your HTML:
+
+```html
+<script
+  src="https://cdn.workos.com/authkit.js"
+  data-client-id="YOUR_CLIENT_ID"
+  data-redirect-uri="https://your-app.com"
+></script>
+```
+
+Replace:
+- `YOUR_CLIENT_ID` with your WorkOS client ID (from https://dashboard.workos.com)
+- `https://your-app.com` with your app's URL (must match a redirect URI in your WorkOS dashboard)
+
+## Basic Usage
+
+### Sign In / Sign Out Buttons
+
+```html
+<button onclick="AuthKit.signIn()">Sign In</button>
+<button onclick="AuthKit.signUp()">Sign Up</button>
+<button onclick="AuthKit.signOut()">Sign Out</button>
+```
+
+### Check if User is Signed In
+
+```javascript
+// Wait for AuthKit to initialize
+document.addEventListener("authkit:ready", function(e) {
+  if (e.detail.user) {
+    console.log("User is signed in:", e.detail.user);
+  } else {
+    console.log("User is not signed in");
+  }
+});
+
+// Or check anytime after initialization
+const user = AuthKit.getUser();
+if (user) {
+  console.log("Signed in as:", user.email);
+}
+```
+
+### Get Access Token for API Calls
+
+```javascript
+const token = AuthKit.getAccessToken();
+if (token) {
+  fetch("/api/protected", {
+    headers: {
+      Authorization: `Bearer ${token}`
+    }
+  });
+}
+```
+
+## User Object
+
+When signed in, `AuthKit.getUser()` returns:
+
+```javascript
+{
+  sub: "user_01ABC...",           // User ID
+  email: "user@example.com",      // Email address
+  firstName: "Jane",              // First name (optional)
+  lastName: "Doe",                // Last name (optional)
+  profilePictureUrl: "https://...", // Avatar URL (optional)
+  organizationId: "org_01ABC..."  // Organization ID (optional)
+}
+```
+
+## Events
+
+Listen for authentication events on `document`:
+
+```javascript
+// Fired when AuthKit initializes
+document.addEventListener("authkit:ready", function(e) {
+  console.log("Ready, user:", e.detail.user);
+});
+
+// Fired after successful sign in
+document.addEventListener("authkit:signed-in", function(e) {
+  console.log("Signed in:", e.detail.user);
+});
+
+// Fired when user signs out
+document.addEventListener("authkit:signed-out", function() {
+  console.log("Signed out");
+});
+```
+
+## Framework Examples
+
+### React
+
+```jsx
+import { useEffect, useState } from "react";
+
+function App() {
+  const [user, setUser] = useState(null);
+  const [ready, setReady] = useState(false);
+
+  useEffect(() => {
+    // Load authkit.js
+    const script = document.createElement("script");
+    script.src = "https://cdn.workos.com/authkit.js";
+    script.dataset.clientId = "YOUR_CLIENT_ID";
+    script.dataset.redirectUri = window.location.origin;
+    document.body.appendChild(script);
+
+    const handleReady = (e) => {
+      setReady(true);
+      setUser(e.detail.user);
+    };
+
+    const handleSignIn = (e) => setUser(e.detail.user);
+    const handleSignOut = () => setUser(null);
+
+    document.addEventListener("authkit:ready", handleReady);
+    document.addEventListener("authkit:signed-in", handleSignIn);
+    document.addEventListener("authkit:signed-out", handleSignOut);
+
+    return () => {
+      document.removeEventListener("authkit:ready", handleReady);
+      document.removeEventListener("authkit:signed-in", handleSignIn);
+      document.removeEventListener("authkit:signed-out", handleSignOut);
+    };
+  }, []);
+
+  if (!ready) return <div>Loading...</div>;
+
+  return user ? (
+    <div>
+      <p>Welcome, {user.email}</p>
+      <button onClick={() => window.AuthKit.signOut()}>Sign Out</button>
+    </div>
+  ) : (
+    <div>
+      <button onClick={() => window.AuthKit.signIn()}>Sign In</button>
+      <button onClick={() => window.AuthKit.signUp()}>Sign Up</button>
+    </div>
+  );
+}
+```
+
+### Vue
+
+```vue
+<template>
+  <div v-if="!ready">Loading...</div>
+  <div v-else-if="user">
+    <p>Welcome, {{ user.email }}</p>
+    <button @click="signOut">Sign Out</button>
+  </div>
+  <div v-else>
+    <button @click="signIn">Sign In</button>
+    <button @click="signUp">Sign Up</button>
+  </div>
+</template>
+
+<script setup>
+import { ref, onMounted, onUnmounted } from "vue";
+
+const user = ref(null);
+const ready = ref(false);
+
+const signIn = () => window.AuthKit.signIn();
+const signUp = () => window.AuthKit.signUp();
+const signOut = () => window.AuthKit.signOut();
+
+onMounted(() => {
+  const script = document.createElement("script");
+  script.src = "https://cdn.workos.com/authkit.js";
+  script.dataset.clientId = "YOUR_CLIENT_ID";
+  script.dataset.redirectUri = window.location.origin;
+  document.body.appendChild(script);
+
+  const handleReady = (e) => {
+    ready.value = true;
+    user.value = e.detail.user;
+  };
+  const handleSignIn = (e) => (user.value = e.detail.user);
+  const handleSignOut = () => (user.value = null);
+
+  document.addEventListener("authkit:ready", handleReady);
+  document.addEventListener("authkit:signed-in", handleSignIn);
+  document.addEventListener("authkit:signed-out", handleSignOut);
+
+  onUnmounted(() => {
+    document.removeEventListener("authkit:ready", handleReady);
+    document.removeEventListener("authkit:signed-in", handleSignIn);
+    document.removeEventListener("authkit:signed-out", handleSignOut);
+  });
+});
+</script>
+```
+
+### Svelte
+
+```svelte
+<script>
+  import { onMount } from "svelte";
+
+  let user = null;
+  let ready = false;
+
+  onMount(() => {
+    const script = document.createElement("script");
+    script.src = "https://cdn.workos.com/authkit.js";
+    script.dataset.clientId = "YOUR_CLIENT_ID";
+    script.dataset.redirectUri = window.location.origin;
+    document.body.appendChild(script);
+
+    const handleReady = (e) => {
+      ready = true;
+      user = e.detail.user;
+    };
+    const handleSignIn = (e) => (user = e.detail.user);
+    const handleSignOut = () => (user = null);
+
+    document.addEventListener("authkit:ready", handleReady);
+    document.addEventListener("authkit:signed-in", handleSignIn);
+    document.addEventListener("authkit:signed-out", handleSignOut);
+
+    return () => {
+      document.removeEventListener("authkit:ready", handleReady);
+      document.removeEventListener("authkit:signed-in", handleSignIn);
+      document.removeEventListener("authkit:signed-out", handleSignOut);
+    };
+  });
+</script>
+
+{#if !ready}
+  <div>Loading...</div>
+{:else if user}
+  <div>
+    <p>Welcome, {user.email}</p>
+    <button on:click={() => window.AuthKit.signOut()}>Sign Out</button>
+  </div>
+{:else}
+  <div>
+    <button on:click={() => window.AuthKit.signIn()}>Sign In</button>
+    <button on:click={() => window.AuthKit.signUp()}>Sign Up</button>
+  </div>
+{/if}
+```
+
+### Plain HTML
+
+```html
+<!DOCTYPE html>
+<html>
+<head>
+  <title>My App</title>
+</head>
+<body>
+  <div id="signed-out">
+    <button onclick="AuthKit.signIn()">Sign In</button>
+    <button onclick="AuthKit.signUp()">Sign Up</button>
+  </div>
+
+  <div id="signed-in" style="display: none;">
+    <p>Welcome, <span id="user-email"></span></p>
+    <button onclick="AuthKit.signOut()">Sign Out</button>
+  </div>
+
+  <script
+    src="https://cdn.workos.com/authkit.js"
+    data-client-id="YOUR_CLIENT_ID"
+    data-redirect-uri="https://your-app.com"
+  ></script>
+
+  <script>
+    document.addEventListener("authkit:ready", function(e) {
+      if (e.detail.user) showSignedIn(e.detail.user);
+    });
+
+    document.addEventListener("authkit:signed-in", function(e) {
+      showSignedIn(e.detail.user);
+    });
+
+    document.addEventListener("authkit:signed-out", function() {
+      document.getElementById("signed-out").style.display = "block";
+      document.getElementById("signed-in").style.display = "none";
+    });
+
+    function showSignedIn(user) {
+      document.getElementById("signed-out").style.display = "none";
+      document.getElementById("signed-in").style.display = "block";
+      document.getElementById("user-email").textContent = user.email;
+    }
+  </script>
+</body>
+</html>
+```
+
+## Configuration Options
+
+All options are set via `data-*` attributes on the script tag:
+
+| Attribute | Required | Default | Description |
+|-----------|----------|---------|-------------|
+| `data-client-id` | Yes | - | Your WorkOS client ID |
+| `data-redirect-uri` | No | `window.location.origin` | OAuth redirect URI |
+| `data-api-hostname` | No | `api.workos.com` | WorkOS API hostname |
+| `data-dev-mode` | No | auto-detect | Enable development mode |
+| `data-auto-callback` | No | `true` | Auto-handle OAuth callback |
+
+## Sign In Options
+
+```javascript
+AuthKit.signIn({
+  loginHint: "user@example.com",    // Pre-fill email
+  screenHint: "sign-up",            // Show sign-up screen
+  organizationId: "org_01ABC...",   // Target organization
+  invitationToken: "inv_01ABC...",  // Accept invitation
+  state: { returnTo: "/dashboard" } // Custom state
+});
+```
+
+## WorkOS Dashboard Setup
+
+1. Go to https://dashboard.workos.com
+2. Create or select your project
+3. Go to "Redirects" and add your redirect URI (e.g., `https://your-app.com`)
+4. Copy your Client ID from the "API Keys" section
+5. Enable the authentication methods you want (Email, Google, GitHub, etc.)
+
+## Troubleshooting
+
+**"Redirect URI mismatch" error:**
+- Make sure `data-redirect-uri` exactly matches a redirect URI in your WorkOS dashboard
+- Include the protocol (https://) and don't include trailing slashes unless they match
+
+**"Invalid client" error:**
+- Double-check your `data-client-id` value
+- Make sure you're using the Client ID, not the API Key
+
+**Auth not persisting after refresh:**
+- authkit.js stores tokens in localStorage
+- Make sure localStorage is not being cleared
+- Check that the redirect URI is on the same domain
+
+## Links
+
+- Documentation: https://authkit.dev
+- WorkOS Dashboard: https://dashboard.workos.com
+- GitHub: https://github.com/grinich/authkit-js
