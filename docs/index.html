@@ -3,28 +3,71 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>kith — WorkOS AuthKit in a script tag</title>
+  <title>AuthKit.js — WorkOS AuthKit in a script tag</title>
   <meta name="description" content="Drop-in authentication for any website. WorkOS AuthKit PKCE flow in a single script tag.">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
   <style>
     *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
 
     :root {
-      --bg: #030520;
-      --bg-surface: #0a0e2a;
-      --bg-code: #0d1130;
-      --text: #e8e8f0;
-      --text-muted: #8b8ca7;
+      --bg: #fff;
+      --bg-surface: #f4f5f7;
+      --bg-code: #f8f9fb;
+      --text: #26333d;
+      --text-muted: #6b7280;
+      --text-secondary: #4b5563;
       --purple: #6363F1;
-      --purple-dim: rgba(99, 99, 241, 0.15);
-      --teal: #23F0C3;
-      --teal-dim: rgba(35, 240, 195, 0.1);
-      --border: rgba(99, 99, 241, 0.2);
+      --purple-dim: rgba(99, 99, 241, 0.1);
+      --purple-hover: #4f4fd4;
+      --teal: #0d9488;
+      --teal-dim: rgba(13, 148, 136, 0.1);
+      --border: #e5e7eb;
+      --border-subtle: #f3f4f6;
       --mono: 'IBM Plex Mono', ui-monospace, 'Cascadia Code', 'Fira Code', monospace;
-      --sans: 'Untitled Sans', system-ui, -apple-system, 'Segoe UI', sans-serif;
-      --max-width: 960px;
+      --sans: 'Inter', system-ui, -apple-system, 'Segoe UI', sans-serif;
+      --max-width: 880px;
+      --code-tag: #d946ef;
+      --code-str: #059669;
+      --code-kw: #7c3aed;
+      --code-fn: #2563eb;
+      --code-prop: #0891b2;
+      --hero-gradient-start: #f8f9fc;
+      --hero-gradient-end: #fff;
+      --card-bg: #fff;
+      --danger: #dc2626;
+      --danger-border: #fecaca;
+      --danger-bg: #fef2f2;
+    }
+
+    @media (prefers-color-scheme: dark) {
+      :root {
+        --bg: #0f1117;
+        --bg-surface: #1a1d27;
+        --bg-code: #1a1d27;
+        --text: #e5e7eb;
+        --text-muted: #9ca3af;
+        --text-secondary: #d1d5db;
+        --purple: #818cf8;
+        --purple-dim: rgba(129, 140, 248, 0.15);
+        --purple-hover: #a5b4fc;
+        --teal: #2dd4bf;
+        --teal-dim: rgba(45, 212, 191, 0.15);
+        --border: #2d3748;
+        --border-subtle: #1f2937;
+        --code-tag: #f0abfc;
+        --code-str: #34d399;
+        --code-kw: #a78bfa;
+        --code-fn: #60a5fa;
+        --code-prop: #22d3ee;
+        --hero-gradient-start: #151821;
+        --hero-gradient-end: #0f1117;
+        --card-bg: #1a1d27;
+        --danger: #f87171;
+        --danger-border: #7f1d1d;
+        --danger-bg: rgba(248, 113, 113, 0.1);
+      }
     }
 
     html { scroll-behavior: smooth; }
@@ -37,8 +80,8 @@
       -webkit-font-smoothing: antialiased;
     }
 
-    a { color: var(--purple); text-decoration: none; }
-    a:hover { color: var(--teal); }
+    a { color: var(--purple); text-decoration: none; transition: color 0.15s; }
+    a:hover { color: var(--purple-hover); }
 
     /* ── Header ─────────────────────────── */
     header {
@@ -50,76 +93,122 @@
       align-items: center;
     }
 
-    .logo {
-      font-family: var(--mono);
-      font-size: 1.5rem;
-      font-weight: 600;
-      color: var(--text);
-      letter-spacing: -0.5px;
-    }
-
-    .logo span { color: var(--purple); }
-
     .gh-link {
       display: inline-flex;
       align-items: center;
       gap: 6px;
-      font-family: var(--mono);
-      font-size: 0.8rem;
-      color: var(--text-muted);
+      font-family: var(--sans);
+      font-size: 0.875rem;
+      font-weight: 500;
+      color: var(--text-secondary);
       border: 1px solid var(--border);
-      padding: 6px 14px;
-      border-radius: 6px;
-      transition: border-color 0.2s, color 0.2s;
+      padding: 8px 16px;
+      border-radius: 8px;
+      transition: all 0.15s;
     }
-    .gh-link:hover { border-color: var(--purple); color: var(--text); }
+    .gh-link:hover { border-color: var(--purple); color: var(--purple); background: var(--purple-dim); }
+
+    @media (prefers-color-scheme: dark) {
+      .gh-link { background: var(--bg-surface); }
+    }
     .gh-link svg { width: 16px; height: 16px; fill: currentColor; }
 
+    .workos-link {
+      display: flex;
+      align-items: center;
+      color: var(--text-muted);
+      transition: color 0.15s;
+    }
+    .workos-link:hover { color: var(--text); }
+
     /* ── Hero ────────────────────────────── */
+    .hero-wrapper {
+      background: linear-gradient(180deg, var(--hero-gradient-start) 0%, var(--hero-gradient-end) 100%);
+      border-bottom: 1px solid var(--border);
+    }
+
     .hero {
       max-width: var(--max-width);
       margin: 0 auto;
-      padding: 80px 24px 64px;
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 48px;
-      align-items: center;
+      padding: 80px 24px 72px;
+      text-align: center;
+    }
+
+    .hero-text {
+      margin-bottom: 48px;
     }
 
     .hero-text h1 {
-      font-family: var(--mono);
-      font-size: clamp(2.5rem, 5vw, 3.5rem);
-      font-weight: 600;
-      line-height: 1.1;
-      letter-spacing: -1px;
+      font-family: var(--sans);
+      font-size: clamp(2.5rem, 5vw, 3.25rem);
+      font-weight: 700;
+      line-height: 1.15;
+      letter-spacing: -0.025em;
       margin-bottom: 16px;
+      color: var(--text);
     }
 
     .hero-text h1 .accent { color: var(--purple); }
 
     .hero-text p {
-      font-size: 1.15rem;
+      font-size: 1.125rem;
       color: var(--text-muted);
-      max-width: 400px;
-      line-height: 1.5;
+      max-width: 460px;
+      margin: 0 auto;
+      line-height: 1.7;
+    }
+
+    .hero-code-wrap {
+      max-width: 420px;
+      margin: 0 auto;
+    }
+
+    .copy-prompt-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      margin-top: 16px;
+      font-family: var(--sans);
+      font-size: 0.875rem;
+      font-weight: 500;
+      color: var(--purple);
+      background: var(--purple-dim);
+      border: 1px solid transparent;
+      padding: 10px 20px;
+      border-radius: 8px;
+      cursor: pointer;
+      transition: all 0.15s;
+    }
+    .copy-prompt-btn:hover {
+      background: var(--purple);
+      color: var(--bg);
+    }
+    .copy-prompt-btn svg {
+      width: 16px;
+      height: 16px;
+    }
+    .copy-prompt-btn.copied {
+      background: var(--code-str);
+      color: var(--bg);
     }
 
     .hero-code {
-      background: var(--bg-code);
+      background: var(--card-bg);
       border: 1px solid var(--border);
       border-radius: 12px;
       overflow: hidden;
+      box-shadow: 0 4px 16px rgba(0,0,0,0.1);
+      text-align: left;
     }
 
     .code-header {
-      background: var(--purple);
-      padding: 8px 16px;
+      background: var(--bg-code);
+      border-bottom: 1px solid var(--border);
+      padding: 10px 16px;
       font-family: var(--mono);
       font-size: 0.75rem;
-      font-weight: 600;
-      text-transform: uppercase;
-      letter-spacing: 1px;
-      color: #fff;
+      font-weight: 500;
+      color: var(--text-muted);
     }
 
     .code-body {
@@ -129,21 +218,112 @@
 
     pre {
       font-family: var(--mono);
-      font-size: 0.82rem;
+      font-size: 0.8125rem;
       line-height: 1.7;
       color: var(--text);
       white-space: pre;
       margin: 0;
     }
 
-    pre .tag { color: var(--purple); }
-    pre .attr { color: var(--teal); }
-    pre .str { color: #f5a623; }
+    pre .tag { color: var(--code-tag); }
+    pre .attr { color: var(--purple); }
+    pre .str { color: var(--code-str); }
     pre .cmt { color: var(--text-muted); }
-    pre .kw { color: #c792ea; }
-    pre .fn { color: #82aaff; }
+    pre .kw { color: var(--code-kw); }
+    pre .fn { color: var(--code-fn); }
     pre .op { color: var(--text-muted); }
-    pre .prop { color: var(--teal); }
+    pre .prop { color: var(--code-prop); }
+
+    /* ── Steps ─────────────────────────────── */
+    .steps {
+      display: flex;
+      flex-direction: column;
+      gap: 48px;
+    }
+
+    .step {
+      display: grid;
+      grid-template-columns: 48px 1fr;
+      gap: 24px;
+      align-items: start;
+    }
+
+    .step-number {
+      width: 48px;
+      height: 48px;
+      border-radius: 50%;
+      background: var(--purple-dim);
+      color: var(--purple);
+      font-family: var(--mono);
+      font-size: 1.25rem;
+      font-weight: 600;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .step-content h3 {
+      font-family: var(--sans);
+      font-size: 1.125rem;
+      font-weight: 600;
+      color: var(--text);
+      margin: 0 0 8px 0;
+    }
+
+    .step-content p {
+      color: var(--text-muted);
+      font-size: 0.9375rem;
+      margin-bottom: 16px;
+      line-height: 1.6;
+    }
+
+    .step-content .hero-code {
+      margin-top: 12px;
+    }
+
+    .step-final {
+      display: flex;
+      align-items: center;
+      gap: 16px;
+      flex-wrap: wrap;
+    }
+
+    .step-final p {
+      margin: 0;
+    }
+
+    .demo-btn {
+      font-family: var(--sans);
+      font-size: 0.875rem;
+      font-weight: 500;
+      padding: 10px 24px;
+      border-radius: 8px;
+      border: none;
+      cursor: pointer;
+      transition: all 0.15s;
+    }
+    .demo-btn:hover { transform: translateY(-1px); }
+
+    .demo-btn-primary {
+      display: inline-block;
+      background: var(--purple);
+      color: var(--bg);
+      text-decoration: none;
+    }
+    .demo-btn-primary:hover { background: var(--purple-hover); color: var(--bg); }
+
+    @media (max-width: 600px) {
+      .step {
+        grid-template-columns: 1fr;
+        gap: 16px;
+      }
+      .step-number {
+        width: 40px;
+        height: 40px;
+        font-size: 1rem;
+      }
+    }
 
     /* ── Sections ────────────────────────── */
     .content {
@@ -157,27 +337,45 @@
       border-top: 1px solid var(--border);
     }
 
+    section:first-child {
+      border-top: none;
+    }
+
     section h2 {
-      font-family: var(--mono);
-      font-size: 1.4rem;
+      font-family: var(--sans);
+      font-size: 1.5rem;
       font-weight: 600;
-      margin-bottom: 8px;
+      margin-bottom: 32px;
       color: var(--text);
+      letter-spacing: -0.025em;
     }
 
     section h2 .accent { color: var(--purple); }
+
+    .section-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 16px;
+      margin-bottom: 32px;
+    }
+    .section-header h2 {
+      margin-bottom: 0;
+    }
 
     section > p {
       color: var(--text-muted);
       margin-bottom: 32px;
       max-width: 600px;
+      line-height: 1.6;
     }
 
     h3 {
       font-family: var(--mono);
-      font-size: 1rem;
+      font-size: 0.9375rem;
       font-weight: 500;
-      color: var(--teal);
+      color: var(--purple);
       margin: 32px 0 8px;
     }
 
@@ -185,8 +383,8 @@
 
     .method-sig {
       font-family: var(--mono);
-      font-size: 0.85rem;
-      background: var(--bg-code);
+      font-size: 0.8125rem;
+      background: var(--bg-surface);
       border: 1px solid var(--border);
       padding: 12px 16px;
       border-radius: 8px;
@@ -194,53 +392,72 @@
       color: var(--text);
     }
 
+    .api-group {
+      margin-bottom: 48px;
+    }
+    .api-group:last-child {
+      margin-bottom: 0;
+    }
+    .api-group-title {
+      font-family: var(--sans);
+      font-size: 0.75rem;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.1em;
+      color: var(--text-muted);
+      margin-bottom: 24px;
+      padding-bottom: 8px;
+      border-bottom: 1px solid var(--border);
+    }
+
     .method-desc {
       color: var(--text-muted);
-      font-size: 0.95rem;
+      font-size: 0.9375rem;
       margin-bottom: 24px;
       padding-left: 2px;
+      line-height: 1.6;
     }
 
     .param-table {
       width: 100%;
       border-collapse: collapse;
-      font-size: 0.88rem;
+      font-size: 0.875rem;
       margin: 12px 0 24px;
     }
 
     .param-table th {
       text-align: left;
-      font-family: var(--mono);
+      font-family: var(--sans);
       font-weight: 500;
       color: var(--text-muted);
-      padding: 8px 12px;
+      padding: 10px 12px;
       border-bottom: 1px solid var(--border);
       font-size: 0.75rem;
       text-transform: uppercase;
-      letter-spacing: 0.5px;
+      letter-spacing: 0.05em;
     }
 
     .param-table td {
       padding: 10px 12px;
-      border-bottom: 1px solid rgba(99, 99, 241, 0.08);
+      border-bottom: 1px solid var(--border-subtle);
       vertical-align: top;
     }
 
     .param-table td:first-child {
       font-family: var(--mono);
-      color: var(--teal);
+      color: var(--purple);
       white-space: nowrap;
-      font-size: 0.85rem;
+      font-size: 0.8125rem;
     }
 
     .param-table td:nth-child(2) {
       font-family: var(--mono);
       color: var(--text-muted);
-      font-size: 0.8rem;
+      font-size: 0.8125rem;
     }
 
     .param-table td:last-child {
-      color: var(--text-muted);
+      color: var(--text-secondary);
     }
 
     .inline-code {
@@ -261,70 +478,58 @@
       color: var(--teal);
     }
 
-    /* ── Config grid ─────────────────────── */
-    .config-grid {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 16px;
+    /* ── Config list ─────────────────────── */
+    .config-list {
+      display: flex;
+      flex-direction: column;
+      gap: 24px;
     }
 
-    .config-card {
-      background: var(--bg-surface);
-      border: 1px solid var(--border);
-      border-radius: 10px;
-      padding: 20px;
-    }
-
-    .config-card h4 {
+    .config-item h4 {
       font-family: var(--mono);
-      font-size: 0.9rem;
-      color: var(--teal);
-      margin-bottom: 6px;
-    }
-
-    .config-card p {
-      color: var(--text-muted);
-      font-size: 0.88rem;
-      line-height: 1.5;
-    }
-
-    .config-card .default {
-      font-family: var(--mono);
-      font-size: 0.8rem;
+      font-size: 0.875rem;
       color: var(--purple);
-      margin-top: 8px;
+      margin-bottom: 4px;
+    }
+
+    .config-item p {
+      color: var(--text-secondary);
+      font-size: 0.875rem;
+      line-height: 1.6;
+    }
+
+    .config-item .default {
+      font-family: var(--mono);
+      font-size: 0.75rem;
+      color: var(--text-muted);
+      margin-top: 4px;
     }
 
     /* ── Events ───────────────────────────── */
     .event-list {
-      display: grid;
-      gap: 16px;
-    }
-
-    .event-item {
-      background: var(--bg-surface);
-      border: 1px solid var(--border);
-      border-radius: 10px;
-      padding: 20px;
+      display: flex;
+      flex-direction: column;
+      gap: 24px;
     }
 
     .event-item h4 {
       font-family: var(--mono);
-      font-size: 0.9rem;
-      color: var(--teal);
+      font-size: 0.875rem;
+      color: var(--purple);
       margin-bottom: 4px;
     }
 
     .event-item p {
-      color: var(--text-muted);
-      font-size: 0.88rem;
+      color: var(--text-secondary);
+      font-size: 0.875rem;
+      line-height: 1.6;
     }
 
     .event-item .detail {
       font-family: var(--mono);
-      font-size: 0.8rem;
-      color: var(--purple);
-      margin-top: 8px;
+      font-size: 0.75rem;
+      color: var(--text-muted);
+      margin-top: 4px;
     }
 
     /* ── Footer ──────────────────────────── */
@@ -336,50 +541,41 @@
       display: flex;
       justify-content: space-between;
       align-items: center;
-      font-size: 0.85rem;
+      font-size: 0.875rem;
       color: var(--text-muted);
     }
 
-    footer a { color: var(--text-muted); }
-    footer a:hover { color: var(--teal); }
+    footer a { color: var(--text-muted); transition: color 0.15s; }
+    footer a:hover { color: var(--purple); }
 
     /* ── Responsive ──────────────────────── */
-    @media (max-width: 700px) {
+    @media (max-width: 800px) {
       .hero {
-        grid-template-columns: 1fr;
-        padding: 48px 24px 40px;
-        gap: 32px;
+        padding: 48px 24px 56px;
       }
-      .config-grid { grid-template-columns: 1fr; }
       header { padding: 16px 24px 0; }
     }
   </style>
 </head>
 <body>
 
-  <!-- Header -->
-  <header>
-    <div class="logo"><span>&lt;</span>kith<span>/&gt;</span></div>
-    <nav style="display:flex;gap:16px;align-items:center;">
-      <a class="gh-link" href="demo.html">Demo</a>
-      <a class="gh-link" href="https://github.com/nicknisi/authkit-script" target="_blank" rel="noopener">
+  <!-- Hero -->
+  <div class="hero-wrapper">
+    <!-- Header -->
+    <header>
+      <a href="https://workos.com" target="_blank" rel="noopener" class="workos-link" aria-label="WorkOS">
+        <svg xmlns="http://www.w3.org/2000/svg" width="100" height="29" fill="none" viewBox="0 0 558 164"><path fill="currentColor" d="M485.175 92.905h-13.694c0 13.687 10.992 22.787 26.665 22.787 15.403 0 25.854-8.107 25.854-20.098 0-14.366-10.07-16.47-22.725-19.114-.676-.141-1.359-.284-2.048-.43-9.188-1.892-12.161-3.871-12.161-9.005 0-4.864 4.236-8.195 11.08-8.195 6.755 0 11.349 3.695 11.349 9.64h13.694c0-12.248-9.553-20.354-25.043-20.354-14.863 0-24.591 8.647-24.591 20.084 0 13.694 11.079 17.207 21.53 19.28 11.444 2.25 15.045 3.696 15.045 9.188 0 4.865-4.688 8.29-11.532 8.29-8.106 0-13.423-4.324-13.423-12.073Z"/><path fill="currentColor" fill-rule="evenodd" d="M403.837 82.155c0-20.267 12.613-33.779 31.529-33.779s31.528 13.512 31.528 33.779c0 20.267-12.612 33.778-31.528 33.778-18.916 0-31.529-13.511-31.529-33.778Zm49.992 0c0-13.782-7.384-23.064-18.47-23.064-11.086 0-18.463 9.282-18.463 23.064 0 13.781 7.384 23.064 18.463 23.064s18.47-9.283 18.47-23.064Z" clip-rule="evenodd"/><path fill="currentColor" d="M190.358 49.035h-13.511l17.477 65.759h15.49l9.729-39.817c1.979-8.648 2.161-12.519 2.161-12.519h.183s.182 3.871 2.344 12.519l10.356 39.817h15.045l17.112-65.76h-13.511l-9.37 40.089c-1.797 7.836-1.979 12.072-1.979 12.072h-.271s-.452-4.236-2.344-12.072l-9.816-40.088h-15.315l-9.275 40.088c-1.804 7.66-2.433 12.072-2.433 12.072h-.182s-.358-4.506-2.162-12.072l-9.728-40.088Z"/><path fill="currentColor" fill-rule="evenodd" d="M288.903 66.133c-14.686 0-24.415 9.728-24.415 24.773 0 15.132 9.735 24.948 24.415 24.955 14.593 0 24.321-9.823 24.321-24.955 0-15.045-9.728-24.773-24.321-24.773Zm0 9.545c7.026 0 11.708 5.5 11.708 15.228 0 9.275-4.141 15.403-11.708 15.403-7.12 0-11.802-5.493-11.802-15.403 0-9.1 4.236-15.228 11.802-15.228Z" clip-rule="evenodd"/><path fill="currentColor" d="M319.257 66.87h11.978v8.83h.27c2.074-4.594 7.026-9.188 15.491-9.188 1.439 0 2.344.182 2.973.358v11.978h-.358s-1.081-.358-4.054-.358c-9.275 0-14.322 5.492-14.322 15.76v20.538h-11.978V66.87Zm48.276-17.835h-11.978v65.753h11.978V99.385l4.506-4.412 17.477 19.821h14.146L379.43 87.589l20.888-20.72h-14.95l-17.835 17.923h-.182s.182-2.25.182-14.68V49.035Z"/><path fill="#6363F1" d="M35 81.61c0 2.044.538 4.088 1.578 5.845l18.86 32.664c1.935 3.334 4.875 6.059 8.532 7.278 7.207 2.402 14.665-.681 18.215-6.848l4.553-7.888-17.963-31.05 23.52-40.767c1.363-2.366 3.192-4.302 5.343-5.844H68.38c-5.127 0-9.86 2.725-12.405 7.17L36.578 75.768C35.538 77.523 35 79.567 35 81.61Z"/><path fill="#6363F1" d="M142.563 81.61c0-2.043-.537-4.087-1.577-5.844l-19.111-33.093c-3.549-6.131-11.007-9.215-18.214-6.849-3.657 1.22-6.597 3.945-8.533 7.279l-4.303 7.422 17.963 31.086-23.52 40.766a18.946 18.946 0 0 1-5.342 5.844h29.257c5.127 0 9.86-2.724 12.406-7.17l19.397-33.596c1.04-1.757 1.577-3.8 1.577-5.844Z"/></svg>
+      </a>
+      <a class="gh-link" href="https://github.com/grinich/authkit-js" target="_blank" rel="noopener">
         <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0016 8c0-4.42-3.58-8-8-8z"/></svg>
         GitHub
       </a>
-    </nav>
-  </header>
-
-  <!-- Hero -->
-  <div class="hero">
-    <div class="hero-text">
-      <h1>Auth in<br><span class="accent">one tag</span></h1>
-      <p>WorkOS AuthKit. One script tag. Zero build step.</p>
-      <a href="demo.html" style="display:inline-block;margin-top:20px;font-family:var(--mono);font-size:0.85rem;padding:10px 24px;border-radius:8px;background:var(--purple);color:#fff;">Try the demo</a>
-    </div>
-    <div class="hero-code">
-      <div class="code-header">that's it</div>
-      <div class="code-body">
-<pre><span class="tag">&lt;script</span> <span class="attr">src</span>=<span class="str">"https://nicknisi.github.io/kith/authkit.js"</span> <span class="attr">data-client-id</span>=<span class="str">"client_01ABC..."</span><span class="tag">&gt;&lt;/script&gt;</span></pre>
+    </header>
+    <div class="hero">
+      <div class="hero-text">
+        <h1>AuthKit<span class="accent">.js</span></h1>
+        <p>One script tag. Zero build step.</p>
+        <a href="demo.html" class="demo-btn demo-btn-primary" style="margin-top: 24px;">Try a Live Demo</a>
       </div>
     </div>
   </div>
@@ -388,80 +584,127 @@
 
     <!-- Quick Start -->
     <section id="quick-start">
-      <h2><span class="accent">#</span> Quick Start</h2>
-      <p>Add the tag with your client ID and redirect URI. Wire up buttons. Done.</p>
-      <p style="margin-top:-24px">Set <span class="inline-code">data-redirect-uri</span> to the page that handles the OAuth callback — this must match a redirect URI in your <a href="https://dashboard.workos.com" target="_blank">WorkOS dashboard</a>. Defaults to <span class="inline-code">window.location.origin</span> if omitted.</p>
+      <div class="section-header">
+        <h2>Quick Start</h2>
+        <button class="copy-prompt-btn" id="copy-prompt-btn">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg>
+          Copy prompt
+        </button>
+      </div>
 
-      <div class="hero-code">
-        <div class="code-header">index.html</div>
-        <div class="code-body">
-<pre><span class="tag">&lt;script</span> <span class="attr">src</span>=<span class="str">"https://nicknisi.github.io/kith/authkit.js"</span>
+      <div class="steps">
+        <!-- Step 1 -->
+        <div class="step">
+          <div class="step-number">1</div>
+          <div class="step-content">
+            <h3>Add the script</h3>
+            <p>Drop this into your HTML with your <a href="https://dashboard.workos.com" target="_blank">WorkOS client ID</a>.</p>
+            <div class="hero-code">
+              <div class="code-body">
+<pre><span class="tag">&lt;script</span> <span class="attr">src</span>=<span class="str">"https://cdn.workos.com/authkit.js"</span>
   <span class="attr">data-client-id</span>=<span class="str">"client_01ABC..."</span>
-  <span class="attr">data-redirect-uri</span>=<span class="str">"https://example.com"</span>
-<span class="tag">&gt;&lt;/script&gt;</span>
+<span class="tag">&gt;&lt;/script&gt;</span></pre>
+              </div>
+            </div>
+          </div>
+        </div>
 
-<span class="tag">&lt;button</span> <span class="attr">onclick</span>=<span class="str">"AuthKit.signIn()"</span><span class="tag">&gt;</span>Sign In<span class="tag">&lt;/button&gt;</span>
+        <!-- Step 2 -->
+        <div class="step">
+          <div class="step-number">2</div>
+          <div class="step-content">
+            <h3>Wire up buttons</h3>
+            <p>Call the global <span class="inline-code">AuthKit</span> methods from anywhere.</p>
+            <div class="hero-code">
+              <div class="code-body">
+<pre><span class="tag">&lt;button</span> <span class="attr">onclick</span>=<span class="str">"AuthKit.signIn()"</span><span class="tag">&gt;</span>Sign In<span class="tag">&lt;/button&gt;</span>
+<span class="tag">&lt;button</span> <span class="attr">onclick</span>=<span class="str">"AuthKit.signUp()"</span><span class="tag">&gt;</span>Sign Up<span class="tag">&lt;/button&gt;</span>
 <span class="tag">&lt;button</span> <span class="attr">onclick</span>=<span class="str">"AuthKit.signOut()"</span><span class="tag">&gt;</span>Sign Out<span class="tag">&lt;/button&gt;</span></pre>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Step 3 -->
+        <div class="step">
+          <div class="step-number">3</div>
+          <div class="step-content">
+            <h3>Add your redirect URI</h3>
+            <p>Add your app's URL to the <a href="https://dashboard.workos.com/redirects" target="_blank">WorkOS Dashboard</a> as a redirect URI. This ensures only your domain can complete the auth flow.</p>
+          </div>
+        </div>
+
+        <!-- Done -->
+        <div class="step">
+          <div class="step-number">&#10003;</div>
+          <div class="step-content">
+            <h3>Done</h3>
+            <p>Get back to building the rest of your app.</p>
+          </div>
         </div>
       </div>
     </section>
 
     <!-- API Reference -->
     <section id="api">
-      <h2><span class="accent">#</span> API Reference</h2>
+      <h2>API Reference</h2>
       <p>All methods are available on the global <span class="inline-code">AuthKit</span> object.</p>
 
-      <!-- ready -->
-      <h3>AuthKit.ready</h3>
-      <div class="method-sig"><span class="kw">readonly</span> ready: <span class="kw">Promise</span>&lt;{ user: AuthKitUser | <span class="kw">null</span> }&gt;</div>
-      <p class="method-desc">Resolves when the script has initialized and any OAuth callback has been processed. If the user has an active session, <span class="inline-code">user</span> is populated.</p>
+      <!-- Authentication -->
+      <div class="api-group">
+        <div class="api-group-title">Authentication</div>
 
-      <!-- signIn -->
-      <h3>AuthKit.signIn()</h3>
-      <div class="method-sig">signIn(opts?: SignInOptions): <span class="kw">Promise</span>&lt;<span class="kw">void</span>&gt;</div>
-      <p class="method-desc">Starts the OAuth PKCE flow and redirects the user to the WorkOS sign-in page.</p>
-      <table class="param-table">
-        <tr><th>Option</th><th>Type</th><th>Description</th></tr>
-        <tr><td>loginHint</td><td>string</td><td>Pre-fill the email field</td></tr>
-        <tr><td>screenHint</td><td>"sign-in" | "sign-up"</td><td>Which screen to show (default: sign-in)</td></tr>
-        <tr><td>organizationId</td><td>string</td><td>Target a specific organization</td></tr>
-        <tr><td>invitationToken</td><td>string</td><td>Accept an organization invitation</td></tr>
-        <tr><td>state</td><td>Record&lt;string, unknown&gt;</td><td>Custom state persisted through the flow</td></tr>
-      </table>
+        <h3>AuthKit.signIn()</h3>
+        <div class="method-sig">signIn(opts?: SignInOptions): <span class="kw">Promise</span>&lt;<span class="kw">void</span>&gt;</div>
+        <p class="method-desc">Starts the OAuth PKCE flow and redirects the user to the WorkOS sign-in page.</p>
+        <table class="param-table">
+          <tr><th>Option</th><th>Type</th><th>Description</th></tr>
+          <tr><td>loginHint</td><td>string</td><td>Pre-fill the email field</td></tr>
+          <tr><td>screenHint</td><td>"sign-in" | "sign-up"</td><td>Which screen to show (default: sign-in)</td></tr>
+          <tr><td>organizationId</td><td>string</td><td>Target a specific organization</td></tr>
+          <tr><td>invitationToken</td><td>string</td><td>Accept an organization invitation</td></tr>
+          <tr><td>state</td><td>Record&lt;string, unknown&gt;</td><td>Custom state persisted through the flow</td></tr>
+        </table>
 
-      <!-- signUp -->
-      <h3>AuthKit.signUp()</h3>
-      <div class="method-sig">signUp(opts?: SignInOptions): <span class="kw">Promise</span>&lt;<span class="kw">void</span>&gt;</div>
-      <p class="method-desc">Shorthand for <span class="inline-code">signIn({ screenHint: "sign-up" })</span>. Accepts all the same options except <span class="inline-code">screenHint</span>.</p>
+        <h3>AuthKit.signUp()</h3>
+        <div class="method-sig">signUp(opts?: SignInOptions): <span class="kw">Promise</span>&lt;<span class="kw">void</span>&gt;</div>
+        <p class="method-desc">Shorthand for <span class="inline-code">signIn({ screenHint: "sign-up" })</span>. Accepts all the same options except <span class="inline-code">screenHint</span>.</p>
 
-      <!-- signOut -->
-      <h3>AuthKit.signOut()</h3>
-      <div class="method-sig">signOut(opts?: { returnTo?: <span class="kw">string</span> }): <span class="kw">void</span></div>
-      <p class="method-desc">Clears the local session and redirects to the WorkOS logout endpoint. Optionally redirect to a custom URL after logout.</p>
+        <h3>AuthKit.signOut()</h3>
+        <div class="method-sig">signOut(opts?: { returnTo?: <span class="kw">string</span> }): <span class="kw">void</span></div>
+        <p class="method-desc">Clears the local session and redirects to the WorkOS logout endpoint. Optionally redirect to a custom URL after logout.</p>
+      </div>
 
-      <!-- getUser -->
-      <h3>AuthKit.getUser()</h3>
-      <div class="method-sig">getUser(): AuthKitUser | <span class="kw">null</span></div>
-      <p class="method-desc">Returns the current user or <span class="inline-code">null</span> if not signed in. The user object includes:</p>
-      <table class="param-table">
-        <tr><th>Property</th><th>Type</th><th>Description</th></tr>
-        <tr><td>sub</td><td>string</td><td>User ID</td></tr>
-        <tr><td>email</td><td>string?</td><td>Email address</td></tr>
-        <tr><td>firstName</td><td>string?</td><td>First name</td></tr>
-        <tr><td>lastName</td><td>string?</td><td>Last name</td></tr>
-        <tr><td>profilePictureUrl</td><td>string?</td><td>Avatar URL</td></tr>
-        <tr><td>organizationId</td><td>string?</td><td>Current organization</td></tr>
-      </table>
+      <!-- State -->
+      <div class="api-group">
+        <div class="api-group-title">State</div>
 
-      <!-- getAccessToken -->
-      <h3>AuthKit.getAccessToken()</h3>
-      <div class="method-sig">getAccessToken(): <span class="kw">string</span> | <span class="kw">null</span></div>
-      <p class="method-desc">Returns the raw JWT access token for making authenticated API requests, or <span class="inline-code">null</span> if not signed in.</p>
+        <h3>AuthKit.ready</h3>
+        <div class="method-sig"><span class="kw">readonly</span> ready: <span class="kw">Promise</span>&lt;{ user: AuthKitUser | <span class="kw">null</span> }&gt;</div>
+        <p class="method-desc">Resolves when the script has initialized and any OAuth callback has been processed. If the user has an active session, <span class="inline-code">user</span> is populated.</p>
+
+        <h3>AuthKit.getUser()</h3>
+        <div class="method-sig">getUser(): AuthKitUser | <span class="kw">null</span></div>
+        <p class="method-desc">Returns the current user or <span class="inline-code">null</span> if not signed in. The user object includes:</p>
+        <table class="param-table">
+          <tr><th>Property</th><th>Type</th><th>Description</th></tr>
+          <tr><td>sub</td><td>string</td><td>User ID</td></tr>
+          <tr><td>email</td><td>string?</td><td>Email address</td></tr>
+          <tr><td>firstName</td><td>string?</td><td>First name</td></tr>
+          <tr><td>lastName</td><td>string?</td><td>Last name</td></tr>
+          <tr><td>profilePictureUrl</td><td>string?</td><td>Avatar URL</td></tr>
+          <tr><td>organizationId</td><td>string?</td><td>Current organization</td></tr>
+        </table>
+
+        <h3>AuthKit.getAccessToken()</h3>
+        <div class="method-sig">getAccessToken(): <span class="kw">string</span> | <span class="kw">null</span></div>
+        <p class="method-desc">Returns the raw JWT access token for making authenticated API requests, or <span class="inline-code">null</span> if not signed in.</p>
+      </div>
     </section>
 
     <!-- Events -->
     <section id="events">
-      <h2><span class="accent">#</span> Events</h2>
+      <h2>Events</h2>
       <p>Listen on <span class="inline-code">document</span> for lifecycle events. All events bubble.</p>
 
       <div class="event-list">
@@ -485,31 +728,30 @@
 
     <!-- Configuration -->
     <section id="config">
-      <h2><span class="accent">#</span> Configuration</h2>
+      <h2>Configuration</h2>
       <p>Configure via <span class="inline-code">data-*</span> attributes on the script tag.</p>
 
-      <div class="config-grid">
-        <div class="config-card">
+      <div class="config-list">
+        <div class="config-item">
           <h4>data-client-id</h4>
           <p>Your WorkOS client ID. <strong>Required.</strong></p>
-          <div class="default">No default</div>
         </div>
-        <div class="config-card">
+        <div class="config-item">
           <h4>data-redirect-uri</h4>
           <p>OAuth redirect URI. Must match the one configured in your WorkOS dashboard.</p>
           <div class="default">Default: window.location.origin</div>
         </div>
-        <div class="config-card">
+        <div class="config-item">
           <h4>data-api-hostname</h4>
           <p>Override the WorkOS API hostname for staging or custom domains.</p>
           <div class="default">Default: api.workos.com</div>
         </div>
-        <div class="config-card">
+        <div class="config-item">
           <h4>data-dev-mode</h4>
           <p>Enable development mode. Auto-detected on <span class="inline-teal">localhost</span> and <span class="inline-teal">127.0.0.1</span>.</p>
           <div class="default">Default: auto-detect</div>
         </div>
-        <div class="config-card">
+        <div class="config-item">
           <h4>data-auto-callback</h4>
           <p>Automatically handle the OAuth callback when the page loads with a <span class="inline-teal">code</span> parameter.</p>
           <div class="default">Default: true</div>
@@ -521,9 +763,29 @@
 
   <!-- Footer -->
   <footer>
-    <span>kith — WorkOS AuthKit in a script tag</span>
-    <a href="https://github.com/nicknisi/authkit-script" target="_blank" rel="noopener">GitHub</a>
+    <span>AuthKit.js — WorkOS AuthKit in a script tag</span>
+    <a href="https://github.com/grinich/authkit-js" target="_blank" rel="noopener">GitHub</a>
   </footer>
+
+  <script>
+    // Copy prompt functionality
+    document.getElementById("copy-prompt-btn").addEventListener("click", async function() {
+      var btn = this;
+      try {
+        var response = await fetch(new URL("install-prompt.txt", document.baseURI).href);
+        var text = await response.text();
+        await navigator.clipboard.writeText(text);
+        btn.classList.add("copied");
+        btn.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"></polyline></svg> Copied!';
+        setTimeout(function() {
+          btn.classList.remove("copied");
+          btn.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg> Copy prompt';
+        }, 2000);
+      } catch (err) {
+        console.error("Failed to copy:", err);
+      }
+    });
+  </script>
 
 </body>
 </html>

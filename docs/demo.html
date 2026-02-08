@@ -3,26 +3,27 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>kith — Live Demo</title>
+  <title>authkit.js — Live Demo</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
   <style>
     *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
 
     :root {
-      --bg: #030520;
-      --bg-surface: #0a0e2a;
-      --bg-code: #0d1130;
-      --text: #e8e8f0;
-      --text-muted: #8b8ca7;
+      --bg: #f9fafb;
+      --bg-surface: #fff;
+      --bg-code: #f3f4f6;
+      --text: #26333d;
+      --text-muted: #6b7280;
+      --text-secondary: #4b5563;
       --purple: #6363F1;
-      --purple-dim: rgba(99, 99, 241, 0.15);
-      --teal: #23F0C3;
-      --teal-dim: rgba(35, 240, 195, 0.1);
-      --border: rgba(99, 99, 241, 0.2);
+      --purple-dim: rgba(99, 99, 241, 0.1);
+      --teal: #0d9488;
+      --teal-dim: rgba(13, 148, 136, 0.1);
+      --border: #e5e7eb;
       --mono: 'IBM Plex Mono', ui-monospace, 'Cascadia Code', 'Fira Code', monospace;
-      --sans: 'Untitled Sans', system-ui, -apple-system, 'Segoe UI', sans-serif;
+      --sans: 'Inter', system-ui, -apple-system, 'Segoe UI', sans-serif;
     }
 
     body {
@@ -55,7 +56,7 @@
     .logo span { color: var(--purple); }
 
     .subtitle {
-      font-size: 0.85rem;
+      font-size: 0.875rem;
       color: var(--text-muted);
       margin-bottom: 32px;
     }
@@ -67,6 +68,7 @@
       border-radius: 12px;
       padding: 32px;
       text-align: center;
+      box-shadow: 0 1px 3px rgba(0,0,0,0.05);
     }
 
     /* ── Signed-out state ────────────────── */
@@ -83,36 +85,39 @@
     }
 
     .btn {
-      font-family: var(--mono);
-      font-size: 0.85rem;
+      font-family: var(--sans);
+      font-size: 0.875rem;
       font-weight: 500;
       padding: 10px 24px;
       border-radius: 8px;
       border: none;
       cursor: pointer;
-      transition: transform 0.1s, opacity 0.15s;
+      transition: all 0.15s;
     }
     .btn:hover { transform: translateY(-1px); }
-    .btn:active { transform: translateY(0); opacity: 0.9; }
+    .btn:active { transform: translateY(0); }
 
     .btn-primary {
       background: var(--purple);
       color: #fff;
     }
+    .btn-primary:hover { background: #4f4fd4; }
 
     .btn-secondary {
       background: transparent;
       color: var(--purple);
-      border: 1px solid var(--purple);
+      border: 1px solid var(--border);
     }
+    .btn-secondary:hover { border-color: var(--purple); background: var(--purple-dim); }
 
     .btn-danger {
       background: transparent;
-      color: #f06;
-      border: 1px solid rgba(255, 0, 102, 0.3);
-      font-size: 0.8rem;
+      color: #dc2626;
+      border: 1px solid #fecaca;
+      font-size: 0.8125rem;
       padding: 8px 20px;
     }
+    .btn-danger:hover { background: #fef2f2; border-color: #dc2626; }
 
     /* ── Signed-in state ─────────────────── */
     .avatar {
@@ -144,8 +149,8 @@
 
     .user-email {
       font-family: var(--mono);
-      font-size: 0.82rem;
-      color: var(--teal);
+      font-size: 0.8125rem;
+      color: var(--purple);
       margin-bottom: 4px;
     }
 
@@ -181,13 +186,13 @@
       font-family: var(--mono);
       font-size: 0.75rem;
       line-height: 1.8;
-      color: var(--text-muted);
+      color: var(--text-secondary);
       max-height: 160px;
       overflow-y: auto;
     }
 
     .log-entry .ts { opacity: 0.5; }
-    .log-entry .ev { color: var(--teal); }
+    .log-entry .ev { color: var(--purple); }
 
     /* ── Back link ───────────────────────── */
     .back {
@@ -196,12 +201,13 @@
     }
 
     .back a {
-      font-family: var(--mono);
-      font-size: 0.8rem;
+      font-family: var(--sans);
+      font-size: 0.875rem;
       color: var(--text-muted);
       text-decoration: none;
+      transition: color 0.15s;
     }
-    .back a:hover { color: var(--teal); }
+    .back a:hover { color: var(--purple); }
 
     /* ── Hidden helper ───────────────────── */
     [hidden] { display: none !important; }
@@ -210,7 +216,7 @@
 <body>
 
   <div class="demo">
-    <div class="logo"><span>&lt;</span>kith<span>/&gt;</span> <span style="font-size:0.75rem; color: var(--text-muted); font-weight: 400;">demo</span></div>
+    <div class="logo">authkit<span>.js</span> <span style="font-size:0.75rem; color: var(--text-muted); font-weight: 400;">demo</span></div>
     <div class="subtitle">Live AuthKit PKCE flow</div>
 
     <div class="card">
@@ -244,11 +250,10 @@
     </div>
   </div>
 
-  <!-- kith -->
+  <!-- authkit.js -->
   <script
     src="authkit.js"
     data-client-id="client_01JA4BGY6RK3NHY7NM0NWGPZBG"
-    data-redirect-uri="https://nicknisi.github.io/kith/demo"
   ></script>
 
   <script>
